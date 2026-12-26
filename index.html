@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0F14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Crypto Vault" />
+  <title>Crypto Vault</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ==================== PIN LOCK SCREEN ==================== -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-container">
+      <div class="lock-brand">
+        <div class="vault-logo-lg">
+          <img src="./icon.svg" alt="Crypto Vault" width="56" height="56" />
+        </div>
+        <h1>Crypto Vault</h1>
+        <p id="lock-subtitle" class="lock-subtitle">กรอกรหัส PIN เพื่อปลดล็อกพอร์ตส่วนตัว</p>
+      </div>
+
+      <!-- Endpoint Status Pill -->
+      <div id="endpoint-badge" class="endpoint-badge">
+        <span class="dot"></span>
+        <span id="endpoint-badge-text">ยังไม่ได้เชื่อมต่อ Google Sheets</span>
+        <button type="button" id="btn-open-setup-inline" class="link-btn">ตั้งค่า</button>
+      </div>
+
+      <!-- PIN Dots -->
+      <div id="pin-dots" class="pin-dots" aria-label="PIN display">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <p id="lock-error" class="lock-error" role="alert"></p>
+
+      <!-- Remember Session Checkbox -->
+      <label class="remember-row">
+        <input type="checkbox" id="remember-session" checked />
+        <span>จำการปลดล็อกในเซสชันนี้ (ปิดเบราว์เซอร์แล้วล็อกใหม่)</span>
+      </label>
+
+      <!-- Numeric Keypad -->
+      <div class="keypad" id="keypad">
+        <button type="button" class="key" data-key="1">1</button>
+        <button type="button" class="key" data-key="2">2</button>
+        <button type="button" class="key" data-key="3">3</button>
+        <button type="button" class="key" data-key="4">4</button>
+        <button type="button" class="key" data-key="5">5</button>
+        <button type="button" class="key" data-key="6">6</button>
+        <button type="button" class="key" data-key="7">7</button>
+        <button type="button" class="key" data-key="8">8</button>
+        <button type="button" class="key" data-key="9">9</button>
+        <button type="button" class="key key-fn" id="btn-key-setup" title="ตั้งค่าลิงก์เชื่อมชีต">⚙️</button>
+        <button type="button" class="key" data-key="0">0</button>
+        <button type="button" class="key key-fn" id="btn-key-back" aria-label="ลบ">⌫</button>
+      </div>
+
+      <div class="lock-actions">
+        <button type="button" id="btn-unlock-submit" class="btn-primary btn-full">ปลดล็อก</button>
+        <button type="button" id="btn-demo-mode" class="btn-ghost btn-full">ดูตัวอย่างหน้าตา (Demo Mode)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Sticky Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <img src="./icon.svg" alt="" class="header-logo" width="32" height="32" />
+        <div>
+          <div class="header-title">Crypto Vault</div>
+          <div id="live-status" class="live-status">
+            <span class="status-dot"></span>
+            <span id="live-status-text">Live</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-open-calc" class="icon-btn" title="เครื่องคำนวณความเสี่ยง" aria-label="เครื่องคำนวณ">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
+        </button>
+        <button type="button" id="btn-refresh" class="icon-btn" title="รีเฟรชข้อมูลล่าสุด" aria-label="รีเฟรช">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <button type="button" id="btn-open-settings" class="icon-btn" title="ตั้งค่าการเชื่อมต่อ" aria-label="ตั้งค่า">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button type="button" id="btn-lock" class="icon-btn icon-btn-lock" title="ล็อกหน้าจอ" aria-label="ล็อก">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Demo Banner (hidden in live mode) -->
+    <div id="demo-banner" class="demo-banner hidden">
+      <span>🧪 โหมดตัวอย่าง (ข้อมูลสมมติ) — เชื่อม Google Sheets เพื่อดูพอร์ตจริง</span>
+      <button type="button" id="btn-demo-connect" class="demo-connect-btn">เชื่อมต่อเลย</button>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="hero-label">มูลค่าพอร์ตรวม (THB)</span>
+            <span id="hero-updated" class="hero-updated">อัปเดตล่าสุด: —</span>
+          </div>
+          <div id="hero-total-value" class="hero-value tabular">฿0.00</div>
+          <div class="hero-pnl-row">
+            <span id="hero-pnl-pill" class="pnl-pill neutral tabular">฿0.00 (0.00%)</span>
+            <span class="hero-capital tabular">ทุนตั้งต้น <strong id="hero-initial-cap">฿0.00</strong></span>
+          </div>
+          <div class="hero-subgrid">
+            <div class="hero-subitem">
+              <span class="sub-label">เงินสดคงเหลือ</span>
+              <span id="hero-cash" class="sub-val tabular">฿0.00</span>
+            </div>
+            <div class="hero-subitem">
+              <span class="sub-label">ออเดอร์ขายที่เปิดอยู่</span>
+              <span id="hero-open-orders" class="sub-val tabular">฿0.00</span>
+            </div>
+            <div class="hero-subitem">
+              <span class="sub-label">กำไรปิดแล้วสะสม</span>
+              <span id="hero-realized" class="sub-val tabular">฿0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Urgent Alerts -->
+        <div id="alerts-section" class="alerts-section hidden">
+          <div class="section-header-sm">
+            <h2>แจ้งเตือนสำคัญ</h2>
+          </div>
+          <div id="alerts-list" class="alerts-list"></div>
+        </div>
+
+        <!-- Allocation Donut Chart -->
+        <div class="card">
+          <div class="card-header">
+            <h2>สัดส่วนพอร์ต (Allocation)</h2>
+            <span id="holding-count-badge" class="muted-badge">0 เหรียญ</span>
+          </div>
+          <div class="donut-layout">
+            <div class="donut-wrap" id="donut-chart-wrap"></div>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+
+        <!-- Mini Quick Overview of Holdings -->
+        <div class="card">
+          <div class="card-header">
+            <h2>สรุปสถานะรายเหรียญ</h2>
+            <button type="button" class="text-link" data-jump-tab="holdings">ดูทั้งหมด →</button>
+          </div>
+          <div id="overview-mini-list" class="mini-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HOLDINGS -->
+      <section id="tab-holdings" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <h2>พอร์ตของฉัน</h2>
+            <p class="section-sub">เทียบราคาตลาดสดกับต้นทุนจริง, Stop-Loss และเป้าขาย</p>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="holdings-filters">
+          <button type="button" class="filter-pill active" data-filter="all">ทั้งหมด</button>
+          <button type="button" class="filter-pill" data-filter="profit">กำลังกำไร</button>
+          <button type="button" class="filter-pill" data-filter="loss">ติดลบ</button>
+          <button type="button" class="filter-pill" data-filter="orders">มีออเดอร์ขาย</button>
+        </div>
+
+        <div id="holdings-list" class="cards-stack"></div>
+      </section>
+
+      <!-- TAB 3: DAILY WATCHLIST -->
+      <section id="tab-watchlist" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <h2>เหรียญน่าจับตาประจำวัน</h2>
+            <p class="section-sub">คัดกรองด้วย EMA 20/50/200 • RSI • MACD • BB • Volume</p>
+          </div>
+          <span id="watchlist-date-badge" class="muted-badge">—</span>
+        </div>
+
+        <div id="watchlist-list" class="cards-stack"></div>
+      </section>
+
+      <!-- TAB 4: CLOSED TRADES -->
+      <section id="tab-history" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <h2>ประวัติการขาย (Closed Trades)</h2>
+            <p class="section-sub">สรุปผลกำไร–ขาดทุนที่รับรู้จริง</p>
+          </div>
+        </div>
+
+        <div class="stats-grid-3">
+          <div class="stat-box">
+            <span class="stat-label">กำไรสุทธิสะสม</span>
+            <span id="hist-total-pnl" class="stat-val tabular">฿0.00</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">จำนวนไม้ที่ปิด</span>
+            <span id="hist-trade-count" class="stat-val tabular">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Win Rate</span>
+            <span id="hist-win-rate" class="stat-val tabular">—</span>
+          </div>
+        </div>
+
+        <div id="closed-trades-list" class="cards-stack"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="เมนูหลัก">
+      <button type="button" class="nav-btn active" data-tab="overview">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>ภาพรวม</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="holdings">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <span>พอร์ต</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="watchlist">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>น่าจับตา</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="history">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>ประวัติ</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: ENDPOINT SETUP ==================== -->
+  <div id="modal-setup" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>ตั้งค่าการเชื่อมต่อ Google Sheets</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-setup">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          วางลิงก์ <strong>Google Apps Script Web App URL</strong> ของคุณด้านล่าง ลิงก์จะถูกบันทึกเฉพาะบนอุปกรณ์นี้ และไฟล์ Google Sheets ของคุณจะยังคงเป็นส่วนตัว (Private 100%)
+        </p>
+        <label class="field-label" for="input-endpoint-url">Apps Script Web App URL</label>
+        <input type="url" id="input-endpoint-url" class="text-input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+
+        <div class="setup-steps">
+          <div class="setup-steps-title">วิธีรับลิงก์ (ทำครั้งเดียว ~1 นาที):</div>
+          <ol>
+            <li>เปิดไฟล์ Google Sheets ของคุณ → เมนู <strong>ส่วนขยาย (Extensions) → Apps Script</strong></li>
+            <li>วางโค้ดจากไฟล์ <code>apps-script/Code.gs</code> และตั้งรหัส <strong>APP_PIN</strong> ที่ต้องการ</li>
+            <li>กด <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>) แล้วก๊อปปี้ลิงก์มาวางที่นี่</li>
+          </ol>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-save-endpoint" class="btn-primary btn-full">บันทึกลิงก์เชื่อมต่อ</button>
+          <button type="button" id="btn-clear-endpoint" class="btn-danger-ghost btn-full">ล้างค่าการเชื่อมต่อบนเครื่องนี้</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RISK CALCULATOR ==================== -->
+  <div id="modal-calc" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>เครื่องคำนวณความเสี่ยง &amp; DCA</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-calc">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="calc-tabs">
+          <button type="button" class="calc-tab active" data-calc-tab="risk">คำนวณ SL / TP &amp; R:R</button>
+          <button type="button" class="calc-tab" data-calc-tab="dca">จำลองถัวเฉลี่ย (DCA)</button>
+        </div>
+
+        <!-- Risk Calculator Pane -->
+        <div id="calc-pane-risk" class="calc-pane active">
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="calc-budget">เงินลงทุน (THB)</label>
+              <input type="number" id="calc-budget" class="text-input tabular" value="1000" step="any" />
+            </div>
+            <div>
+              <label class="field-label" for="calc-spread">ประเภทคู่เทรด (Spread)</label>
+              <select id="calc-spread" class="text-input">
+                <option value="0.04">Native Pair (~0.04%)</option>
+                <option value="1.50" selected>Global Liquidity (~1.50%)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="calc-entry">ราคาเข้าซื้อ (THB)</label>
+              <input type="number" id="calc-entry" class="text-input tabular" value="90" step="any" />
+            </div>
+            <div>
+              <label class="field-label" for="calc-fee">ค่าธรรมเนียมต่อขา (%)</label>
+              <input type="number" id="calc-fee" class="text-input tabular" value="0.25" step="0.01" />
+            </div>
+            <div>
+              <label class="field-label" for="calc-sl">จุด Stop-Loss (THB)</label>
+              <input type="number" id="calc-sl" class="text-input tabular" value="84" step="any" />
+            </div>
+            <div>
+              <label class="field-label" for="calc-tp">เป้าหมาย Take-Profit (THB)</label>
+              <input type="number" id="calc-tp" class="text-input tabular" value="104" step="any" />
+            </div>
+          </div>
+
+          <div id="calc-risk-result" class="calc-result-box"></div>
+        </div>
+
+        <!-- DCA Calculator Pane -->
+        <div id="calc-pane-dca" class="calc-pane">
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="dca-qty">จำนวนเหรียญเดิม</label>
+              <input type="number" id="dca-qty" class="text-input tabular" value="0.01" step="any" />
+            </div>
+            <div>
+              <label class="field-label" for="dca-avg">ต้นทุนเฉลี่ยเดิม (THB)</label>
+              <input type="number" id="dca-avg" class="text-input tabular" value="2000000" step="any" />
+            </div>
+            <div>
+              <label class="field-label" for="dca-add-thb">เงินซื้อเพิ่ม (THB)</label>
+              <input type="number" id="dca-add-thb" class="text-input tabular" value="5000" step="any" />
+            </div>
+            <div>
+              <label class="field-label" for="dca-add-price">ราคาที่จะซื้อเพิ่ม (THB)</label>
+              <input type="number" id="dca-add-price" class="text-input tabular" value="1600000" step="any" />
+            </div>
+          </div>
+
+          <div id="calc-dca-result" class="calc-result-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
