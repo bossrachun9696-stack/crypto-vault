@@ -122,7 +122,14 @@
     isDemo: false,
     filter: 'all',
     data: null,
-    isLoading: false
+    isLoading: false,
+    ws: null,
+    wsConnected: false,
+    wsReconnectTimer: null,
+    wsBackoffMs: 1500,
+    pollTimer: null,
+    renderTimer: null,
+    priceFlash: {} // { BTC: 'up' | 'down' }
   };
 
   // ==================== DOM HELPERS ====================
@@ -342,28 +349,181 @@
     showToast('เปิดโหมดตัวอย่างแล้ว');
   }
 
+  function updateLiveStatusUI() {
+    const statusEl = $('live-status');
+    const statusText = $('live-status-text');
+    statusEl.classList.remove('demo', 'realtime');
+    if (state.isDemo) {
+      statusEl.classList.add('demo');
+      statusText.textContent = 'Demo Mode';
+    } else if (state.wsConnected) {
+      statusEl.classList.add('realtime');
+      statusText.textContent = 'เรียลไทม์ (Live)';
+    } else {
+      statusText.textContent = 'ซิงก์อัตโนมัติ';
+    }
+  }
+
+  function collectWatchedSymbols() {
+    const set = new Set();
+    if (!state.data) return [];
+    (state.data.holdings || []).forEach((h) => {
+      if (h.symbol) set.add(String(h.symbol).toUpperCase().trim());
+    });
+    (state.data.watchlist || []).forEach((w) => {
+      if (w.symbol) {
+        const base = String(w.symbol).toUpperCase().split('/')[0].trim();
+        if (base) set.add(base);
+      }
+    });
+    return Array.from(set).filter((s) => /^[A-Z0-9]+$/.test(s));
+  }
+
+  function scheduleLiveRender() {
+    if (state.renderTimer) return;
+    state.renderTimer = setTimeout(() => {
+      state.renderTimer = null;
+      if (state.data && !$('app-shell').classList.contains('hidden')) {
+        renderAll();
+      }
+      // Clear flash flags after paint cycle
+      setTimeout(() => { state.priceFlash = {}; }, 650);
+    }, 600);
+  }
+
+  function stopRealtimeEngine() {
+    clearTimeout(state.wsReconnectTimer);
+    state.wsReconnectTimer = null;
+    clearInterval(state.pollTimer);
+    state.pollTimer = null;
+    clearTimeout(state.renderTimer);
+    state.renderTimer = null;
+    state.wsConnected = false;
+    if (state.ws) {
+      try {
+        state.ws.onopen = null;
+        state.ws.onmessage = null;
+        state.ws.onerror = null;
+        state.ws.onclose = null;
+        state.ws.close();
+      } catch (_) {}
+      state.ws = null;
+    }
+  }
+
+  function startFallbackPolling() {
+    if (state.pollTimer || state.isDemo) return;
+    state.pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && !state.wsConnected && state.activePin && !state.isLoading) {
+        refreshData(true);
+      }
+    }, 15000);
+  }
+
+  function connectRealtimeWebSocket() {
+    if (state.isDemo || !state.data) return;
+    const symbols = collectWatchedSymbols();
+    if (symbols.length === 0) return;
+
+    stopRealtimeEngine();
+    const streams = symbols.map((s) => `market.ticker.thb_${s.toLowerCase()}`);
+    const wsUrl = `wss://api.bitkub.com/websocket-api/${streams.join(',')}`;
+
+    try {
+      const ws = new WebSocket(wsUrl);
+      state.ws = ws;
+
+      ws.onopen = () => {
+        state.wsConnected = true;
+        state.wsBackoffMs = 1500;
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+        updateLiveStatusUI();
+      };
+
+      ws.onmessage = (evt) => {
+        if (!state.data || typeof evt.data !== 'string') return;
+        const lines = evt.data.split('\n');
+        let changed = false;
+        if (!state.data.prices) state.data.prices = {};
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          try {
+            const msg = JSON.parse(trimmed);
+            if (!msg || !msg.stream) continue;
+            const m = String(msg.stream).toLowerCase().match(/^market\.ticker\.thb_([a-z0-9]+)$/);
+            if (!m) continue;
+            const sym = m[1].toUpperCase();
+            const newLast = Number(msg.last);
+            if (!Number.isFinite(newLast) || newLast <= 0) continue;
+
+            const prev = state.data.prices[sym];
+            const prevLast = prev ? Number(prev.last) : null;
+            if (prevLast !== null && newLast !== prevLast) {
+              state.priceFlash[sym] = newLast > prevLast ? 'up' : 'down';
+            }
+
+            const pct = msg.percentChange !== undefined ? Number(msg.percentChange) : (prev ? prev.pct24h : null);
+            state.data.prices[sym] = {
+              last: newLast,
+              pct24h: Number.isFinite(pct) ? pct : null,
+              high24h: Number(msg.high24hr) || (prev ? prev.high24h : null),
+              low24h: Number(msg.low24hr) || (prev ? prev.low24h : null)
+            };
+            state.data.updatedAt = new Date().toISOString();
+            changed = true;
+          } catch (_) {
+            // ignore non-JSON frames
+          }
+        }
+
+        if (changed) scheduleLiveRender();
+      };
+
+      ws.onerror = () => {
+        // onclose handles fallback and reconnect
+      };
+
+      ws.onclose = () => {
+        if (state.ws !== ws) return;
+        state.ws = null;
+        state.wsConnected = false;
+        updateLiveStatusUI();
+        startFallbackPolling();
+
+        if (!state.isDemo && state.activePin && !$('app-shell').classList.contains('hidden')) {
+          const delay = state.wsBackoffMs;
+          state.wsBackoffMs = Math.min(state.wsBackoffMs * 1.6, 20000);
+          state.wsReconnectTimer = setTimeout(connectRealtimeWebSocket, delay);
+        }
+      };
+    } catch (_) {
+      state.wsConnected = false;
+      updateLiveStatusUI();
+      startFallbackPolling();
+    }
+  }
+
   function enterApp() {
     $('lock-screen').classList.add('hidden');
     $('app-shell').classList.remove('hidden');
     $('demo-banner').classList.toggle('hidden', !state.isDemo);
-
-    const statusEl = $('live-status');
-    const statusText = $('live-status-text');
-    if (state.isDemo) {
-      statusEl.classList.add('demo');
-      statusText.textContent = 'Demo Mode';
-    } else {
-      statusEl.classList.remove('demo');
-      statusText.textContent = 'Live';
-    }
+    updateLiveStatusUI();
     renderAll();
+    if (!state.isDemo) {
+      connectRealtimeWebSocket();
+    }
   }
 
   function lockApp() {
+    stopRealtimeEngine();
     state.activePin = '';
     state.pinBuffer = '';
     state.isDemo = false;
     state.data = null;
+    state.priceFlash = {};
     sessionStorage.removeItem(SESSION_PIN_KEY);
     renderPinDots();
     $('lock-error').textContent = '';
@@ -372,15 +532,15 @@
     updateEndpointBadge();
   }
 
-  async function refreshData() {
+  async function refreshData(silent = false) {
     if (state.isLoading) return;
     const btn = $('btn-refresh');
-    btn.classList.add('spinning');
+    if (!silent) btn.classList.add('spinning');
 
     if (state.isDemo) {
       setTimeout(() => {
         btn.classList.remove('spinning');
-        showToast('โหมดตัวอย่าง (เชื่อมต่อชีตเพื่อรับราคาสดจริง)');
+        if (!silent) showToast('โหมดตัวอย่าง (เชื่อมต่อชีตเพื่อรับราคาสดจริง)');
       }, 450);
       return;
     }
@@ -390,12 +550,13 @@
       const payload = await fetchLiveVault(state.activePin);
       state.data = payload;
       renderAll();
-      showToast('อัปเดตข้อมูลล่าสุดเรียบร้อย');
+      if (!state.wsConnected) connectRealtimeWebSocket();
+      if (!silent) showToast('อัปเดตข้อมูลล่าสุดจากชีตเรียบร้อย');
     } catch (err) {
       if (err.message === 'INVALID_PIN') {
         lockApp();
         triggerPinError('รหัส PIN ถูกเปลี่ยน กรุณากรอกใหม่');
-      } else {
+      } else if (!silent) {
         showToast('รีเฟรชไม่สำเร็จ ลองใหม่อีกครั้ง');
       }
     } finally {
@@ -473,9 +634,9 @@
     pill.className = 'pnl-pill tabular ' + (netPnl > 0.01 ? 'up' : netPnl < -0.01 ? 'down' : 'neutral');
 
     const timeStr = state.data.updatedAt
-      ? new Date(state.data.updatedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+      ? new Date(state.data.updatedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
       : '—';
-    $('hero-updated').textContent = `อัปเดต ${timeStr} น.`;
+    $('hero-updated').textContent = `อัปเดต ${timeStr}`;
     $('holding-count-badge').textContent = `${holdings.length} เหรียญ`;
 
     // Urgent Alerts extracted from notes / stopLoss
@@ -664,7 +825,7 @@
               </div>
             </div>
             <div class="coin-price-col">
-              <div class="coin-live-price tabular">${h.livePrice !== null ? formatSmartPrice(h.livePrice) : '—'}</div>
+              <div class="coin-live-price tabular ${state.priceFlash[h.symbol] ? 'flash-' + state.priceFlash[h.symbol] : ''}">${h.livePrice !== null ? formatSmartPrice(h.livePrice) : '—'}</div>
               <div class="coin-pnl tabular ${pnlCls}">${formatSignedThb(h.pnlThb, 2)} (${h.pnlPct > 0 ? '+' : ''}${h.pnlPct.toFixed(2)}%)</div>
             </div>
           </div>
@@ -754,7 +915,7 @@
               </div>
             </div>
             <div class="coin-price-col">
-              <div class="coin-live-price tabular">${livePrice !== null ? formatSmartPrice(livePrice) : '—'}</div>
+              <div class="coin-live-price tabular ${state.priceFlash[baseSym] ? 'flash-' + state.priceFlash[baseSym] : ''}">${livePrice !== null ? formatSmartPrice(livePrice) : '—'}</div>
               ${pct24h !== null ? `<div class="coin-pnl tabular ${pct24h >= 0 ? 'text-up' : 'text-down'}">${pct24h >= 0 ? '+' : ''}${pct24h.toFixed(2)}%</div>` : ''}
             </div>
           </div>
@@ -966,8 +1127,15 @@
     });
 
     // Header actions
-    $('btn-refresh').addEventListener('click', refreshData);
+    $('btn-refresh').addEventListener('click', () => refreshData(false));
     $('btn-lock').addEventListener('click', lockApp);
+
+    // Auto-reconnect WebSocket when returning to phone/browser tab
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !state.isDemo && state.activePin && !state.wsConnected) {
+        connectRealtimeWebSocket();
+      }
+    });
     $('btn-open-settings').addEventListener('click', () => openModal('modal-setup'));
     $('btn-open-calc').addEventListener('click', () => openModal('modal-calc'));
     $('btn-demo-connect').addEventListener('click', () => openModal('modal-setup'));
