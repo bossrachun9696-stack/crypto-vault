@@ -1,141 +1,1929 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0F14" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Crypto Vault" />
-  <title>Crypto Vault</title>
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#070D14" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Crypto Vault" />
+<title>Crypto Vault</title>
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  @property --sweep-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  :root {
+    --bg-deep: #060B12;
+    --bg-mid: #0B1420;
+    --glass-top: rgba(24, 37, 54, 0.80);
+    --glass-bot: rgba(12, 20, 31, 0.90);
+    --glass-sub: rgba(15, 24, 38, 0.72);
+    --glass-border: rgba(148, 196, 232, 0.14);
+    --glass-border-hi: rgba(215, 240, 255, 0.24);
+    --text: #F2F7FC;
+    --text-muted: #8FA3BA;
+    --text-dim: #61748A;
+    --mint: #2EE6A6;
+    --mint-strong: #0FD18E;
+    --mint-soft: rgba(46, 230, 166, 0.14);
+    --mint-glow: rgba(46, 230, 166, 0.35);
+    --red: #FF5D73;
+    --red-soft: rgba(255, 93, 115, 0.16);
+    --red-border: rgba(255, 93, 115, 0.42);
+    --amber: #F5B942;
+    --amber-soft: rgba(245, 185, 66, 0.13);
+    --amber-border: rgba(245, 185, 66, 0.45);
+    --orange: #F7931A;
+    --blue: #5E8BFF;
+    --purple: #A78BFA;
+    --cyan: #38D9F5;
+    --nav-h: 74px;
+    --radius-xl: 22px;
+    --radius-lg: 16px;
+    --radius-md: 13px;
+    --radius-sm: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Noto Sans Thai', 'Sarabun', sans-serif;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.45;
+  }
+
+  .hidden { display: none !important; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .text-up { color: var(--mint) !important; }
+  .text-down { color: var(--red) !important; }
+  .text-amber { color: var(--amber) !important; }
+  .text-muted { color: var(--text-muted); }
+
+  /* ==================== AMBIENT BACKGROUND & PARTICLES ==================== */
+  .bg-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 85% 45% at 50% -5%, rgba(28, 178, 148, 0.22), transparent 65%),
+      radial-gradient(circle at 86% 24%, rgba(247, 147, 26, 0.10), transparent 42%),
+      radial-gradient(circle at 14% 58%, rgba(46, 230, 166, 0.08), transparent 46%),
+      linear-gradient(180deg, #07101A 0%, #060B12 52%, #050910 100%);
+  }
+
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.22;
+    background-image:
+      linear-gradient(rgba(74, 212, 180, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74, 212, 180, 0.14) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse 95% 45% at 50% 22%, rgba(0,0,0,0.85) 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 95% 45% at 50% 22%, rgba(0,0,0,0.85) 0%, transparent 78%);
+  }
+
+  #particles-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ==================== SHELL ==================== */
+  .app-shell, .lock-screen {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    min-height: 100dvh;
+  }
+
+  /* ==================== GLASS CARD + NEON SWEEP + 3D TILT ==================== */
+  .glass-card {
+    position: relative;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(168deg, var(--glass-top) 0%, var(--glass-bot) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  }
+
+  /* Neon Mint Border Glow Sweep */
+  .glass-card.sheen-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.25px;
+    background: conic-gradient(
+      from var(--sweep-angle),
+      transparent 0deg,
+      transparent 235deg,
+      rgba(46, 230, 166, 0.12) 270deg,
+      rgba(46, 230, 166, 0.85) 308deg,
+      rgba(165, 255, 230, 0.95) 322deg,
+      rgba(46, 230, 166, 0.20) 344deg,
+      transparent 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: borderSweep 6.5s linear infinite;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .glass-card.sheen-border.profit-accent::before {
+    background: conic-gradient(
+      from var(--sweep-angle),
+      transparent 0deg,
+      transparent 240deg,
+      rgba(46, 230, 166, 0.9) 310deg,
+      rgba(255, 255, 255, 0.85) 325deg,
+      transparent 360deg
+    );
+  }
+
+  .glass-card.sheen-border.loss-accent::before {
+    background: conic-gradient(
+      from var(--sweep-angle),
+      transparent 0deg,
+      transparent 245deg,
+      rgba(255, 93, 115, 0.7) 310deg,
+      rgba(46, 230, 166, 0.55) 330deg,
+      transparent 360deg
+    );
+  }
+
+  /* Top Soft Specular Flare */
+  .glass-card::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(96, 245, 200, 0.72), transparent);
+    filter: blur(1px);
+    opacity: 0.75;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* Dynamic Tilt Glare Layer */
+  .tilt-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(circle 180px at var(--mx, 50%) var(--my, 50%), rgba(160, 255, 232, 0.13), transparent 72%);
+  }
+
+  .glass-card.tilting .tilt-glare {
+    opacity: 1;
+  }
+
+  @keyframes borderSweep {
+    0% { --sweep-angle: 0deg; }
+    100% { --sweep-angle: 360deg; }
+  }
+
+  /* ==================== TOP HEADER ==================== */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(14px, env(safe-area-inset-top)) 16px 12px;
+    background: linear-gradient(180deg, rgba(6, 11, 18, 0.90) 0%, rgba(6, 11, 18, 0.68) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(148, 196, 232, 0.08);
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .shield-logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 0 12px rgba(46, 230, 166, 0.45));
+    animation: shieldPulse 4.5s ease-in-out infinite;
+  }
+
+  @keyframes shieldPulse {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(46, 230, 166, 0.42)); transform: translateY(0); }
+    50% { filter: drop-shadow(0 0 16px rgba(46, 230, 166, 0.68)); transform: translateY(-1.5px); }
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+    line-height: 1.15;
+  }
+
+  .live-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--mint);
+    margin-top: 2px;
+  }
+
+  .live-status.demo { color: var(--amber); }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    animation: liveBlink 2s ease-in-out infinite;
+  }
+
+  @keyframes liveBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+    border: 1px solid rgba(164, 206, 236, 0.18);
+    background: linear-gradient(180deg, rgba(31, 46, 66, 0.78) 0%, rgba(16, 25, 38, 0.88) 100%);
+    color: #D2E2F2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: transform 0.16s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn:hover {
+    border-color: rgba(46, 230, 166, 0.45);
+    color: #FFFFFF;
+  }
+
+  .icon-btn.gold-lock {
+    border-color: rgba(245, 185, 66, 0.50);
+    background: linear-gradient(180deg, rgba(66, 52, 24, 0.72) 0%, rgba(30, 24, 14, 0.88) 100%);
+    color: #F7C75C;
+    box-shadow: 0 0 14px rgba(245, 185, 66, 0.18), inset 0 1px 0 rgba(255, 224, 140, 0.25);
+  }
+
+  .icon-btn.spinning svg {
+    animation: spin360 0.75s linear infinite;
+  }
+
+  @keyframes spin360 {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ==================== DEMO / PREVIEW BANNER ==================== */
+  .preview-bar {
+    margin: 10px 16px 0;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(46, 230, 166, 0.08);
+    border: 1px solid rgba(46, 230, 166, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: #BEEFE0;
+  }
+
+  .preview-bar button {
+    border: 1px solid rgba(46, 230, 166, 0.45);
+    background: rgba(46, 230, 166, 0.14);
+    color: var(--mint);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* ==================== MAIN CONTENT ==================== */
+  .main-content {
+    padding: 14px 16px calc(var(--nav-h) + 26px);
+  }
+
+  .tab-panel {
+    display: none;
+    animation: tabFadeIn 0.26s ease;
+  }
+  .tab-panel.active { display: block; }
+
+  @keyframes tabFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==================== HERO CARD ==================== */
+  .hero-card {
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+    background:
+      radial-gradient(ellipse 70% 55% at 78% 20%, rgba(46, 230, 166, 0.16), transparent 65%),
+      radial-gradient(circle at 86% 42%, rgba(247, 147, 26, 0.14), transparent 36%),
+      linear-gradient(168deg, rgba(26, 42, 60, 0.85) 0%, rgba(12, 20, 31, 0.94) 100%);
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .hero-updated {
+    font-size: 0.78rem;
+    color: #8298B2;
+  }
+
+  .hero-value-row {
+    position: relative;
+    z-index: 5;
+    padding-right: 92px;
+  }
+
+  .hero-value {
+    font-size: 2.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    background: linear-gradient(180deg, #FFFFFF 15%, #D4E4F5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 4px 20px rgba(46, 230, 166, 0.12);
+    margin-bottom: 10px;
+  }
+
+  .hero-pnl-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 15px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .pnl-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .pnl-pill.down {
+    background: linear-gradient(180deg, rgba(255, 93, 115, 0.22), rgba(180, 38, 62, 0.20));
+    border: 1px solid var(--red-border);
+    color: #FF7A8C;
+    box-shadow: 0 0 16px rgba(255, 93, 115, 0.20);
+  }
+
+  .pnl-pill.up {
+    background: linear-gradient(180deg, rgba(46, 230, 166, 0.22), rgba(14, 140, 98, 0.20));
+    border: 1px solid rgba(46, 230, 166, 0.45);
+    color: var(--mint);
+    box-shadow: 0 0 16px rgba(46, 230, 166, 0.22);
+  }
+
+  .pnl-pill.neutral {
+    background: rgba(148, 163, 184, 0.16);
+    border: 1px solid rgba(148, 163, 184, 0.30);
+    color: #CBD5E1;
+  }
+
+  .hero-cap {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .hero-cap strong {
+    color: #E8F1FA;
+    font-weight: 700;
+  }
+
+  /* ==================== FLOATING 3D COINS IN HERO ==================== */
+  .hero-3d-ornaments {
+    position: absolute;
+    top: 38px;
+    right: 14px;
+    width: 96px;
+    height: 92px;
+    pointer-events: none;
+    z-index: 4;
+    perspective: 420px;
+  }
+
+  .coin-3d-float {
+    position: absolute;
+    right: 4px;
+    top: 24px;
+    width: 44px;
+    height: 44px;
+    transform-style: preserve-3d;
+    animation: floatBobA 3.8s ease-in-out infinite;
+  }
+
+  .coin-3d-spinner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: spinCoinY 7.5s linear infinite;
+  }
+
+  .coin-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.25rem;
+    color: #FFF7E0;
+    background: radial-gradient(circle at 30% 25%, #FFE082 0%, #F7931A 52%, #B85D00 100%);
+    border: 2px solid #FFE59A;
+    box-shadow: inset 0 2px 5px rgba(255,255,255,0.55), 0 0 18px rgba(247, 147, 26, 0.55);
+    backface-visibility: visible;
+  }
+
+  .coin-face.front { transform: translateZ(3.5px); }
+  .coin-face.mid   { transform: translateZ(0px); background: #C86A08; border-color: #E59424; box-shadow: none; }
+  .coin-face.back  { transform: translateZ(-3.5px) rotateY(180deg); }
+
+  .eth-crystal-float {
+    position: absolute;
+    left: 14px;
+    top: 4px;
+    width: 26px;
+    height: 36px;
+    animation: floatBobB 4.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(130, 180, 255, 0.55));
+  }
+
+  .eth-crystal-float svg {
+    width: 100%;
+    height: 100%;
+    animation: spinCrystal 9s ease-in-out infinite;
+  }
+
+  .sparkle-dot {
+    position: absolute;
+    border-radius: 50%;
+    animation: twinkle 2.8s ease-in-out infinite;
+  }
+
+  .sparkle-dot.s1 { width: 5px; height: 5px; left: 10px; bottom: 14px; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+  .sparkle-dot.s2 { width: 6px; height: 6px; right: 2px; top: 10px; background: #FFBA42; box-shadow: 0 0 8px #FFBA42; animation-delay: 0.9s; }
+  .sparkle-dot.s3 { width: 4px; height: 4px; left: 48px; top: 0px; background: #7FD8FF; box-shadow: 0 0 8px #7FD8FF; animation-delay: 1.5s; }
+
+  @keyframes floatBobA {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes floatBobB {
+    0%, 100% { transform: translateY(0px) rotate(-4deg); }
+    50% { transform: translateY(-9px) rotate(5deg); }
+  }
+  @keyframes spinCoinY {
+    0% { transform: rotateY(0deg) rotateX(10deg); }
+    100% { transform: rotateY(360deg) rotateX(10deg); }
+  }
+  @keyframes spinCrystal {
+    0%, 100% { transform: rotateY(-18deg) scale(1); }
+    50% { transform: rotateY(22deg) scale(1.06); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.95; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.65); }
+  }
+
+  /* ==================== HERO 3 SUB-TILES ==================== */
+  .hero-sub-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .hero-sub-tile {
+    padding: 10px 9px;
+    border-radius: var(--radius-md);
+    background: var(--glass-sub);
+    border: 1px solid rgba(148, 196, 232, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .hero-sub-tile.glow-emerald {
+    background: linear-gradient(165deg, rgba(20, 62, 52, 0.65) 0%, rgba(11, 34, 30, 0.80) 100%);
+    border-color: rgba(46, 230, 166, 0.40);
+    box-shadow: 0 0 18px rgba(46, 230, 166, 0.12), inset 0 1px 0 rgba(120, 255, 210, 0.18);
+  }
+
+  .hero-sub-tile.glow-red {
+    background: linear-gradient(165deg, rgba(64, 24, 34, 0.65) 0%, rgba(34, 14, 20, 0.80) 100%);
+    border-color: rgba(255, 93, 115, 0.38);
+  }
+
+  .sub-label {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sub-val {
+    display: block;
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: #F4F9FF;
+  }
+
+  /* ==================== URGENT ALERTS ==================== */
+  .section-title-sm {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #DCE8F6;
+    margin: 0 0 8px 2px;
+  }
+
+  .alerts-section { margin-bottom: 16px; }
+  .alerts-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .alert-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, rgba(72, 54, 22, 0.44) 0%, rgba(36, 27, 12, 0.70) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--amber-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32), 0 0 18px rgba(245, 185, 66, 0.12);
+    font-size: 0.84rem;
+    color: #FDEAC0;
+    overflow: hidden;
+  }
+
+  .alert-pill::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(245, 185, 66, 0.85), transparent);
+    filter: blur(1px);
+  }
+
+  .alert-pill.critical {
+    background: linear-gradient(180deg, rgba(84, 24, 34, 0.50) 0%, rgba(40, 12, 18, 0.72) 100%);
+    border-color: var(--red-border);
+    color: #FFD1D8;
+  }
+
+  .alert-pill.critical::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 93, 115, 0.85), transparent);
+  }
+
+  .alert-icon {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--amber);
+    filter: drop-shadow(0 0 6px rgba(245, 185, 66, 0.55));
+  }
+
+  .alert-sym {
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  /* ==================== ALLOCATION 3D DONUT CARD ==================== */
+  .card-block {
+    padding: 16px 16px 18px;
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .card-header h2 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #F4F9FF;
+    letter-spacing: -0.01em;
+  }
+
+  .glass-pill-badge {
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #B4C8DE;
+    background: rgba(24, 38, 56, 0.75);
+    border: 1px solid rgba(148, 196, 232, 0.22);
+  }
+
+  .text-link {
+    background: none;
+    border: none;
+    color: var(--mint);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+
+  .donut-layout {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 5;
+  }
+
+  @media (max-width: 365px) {
+    .donut-layout {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .donut-legend { width: 100%; }
+  }
+
+  .donut-stage {
+    position: relative;
+    width: 168px;
+    height: 168px;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .donut-stage:active { cursor: grabbing; }
+
+  #donut-3d-canvas {
+    width: 168px;
+    height: 168px;
+    display: block;
+  }
+
+  .donut-center-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+    padding: 0 24px;
+  }
+
+  .donut-center-label {
+    font-size: 0.68rem;
+    color: #9BB1C9;
+    font-weight: 600;
+    line-height: 1.15;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+  }
+
+  .donut-center-val {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-top: 2px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  }
+
+  .donut-hint {
+    margin-top: 6px;
+    font-size: 0.68rem;
+    color: #7088A3;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    position: relative;
+    z-index: 5;
+  }
+
+  /* Mini Floating Ornaments around 3D Donut */
+  .orbit-badge {
+    position: absolute;
+    pointer-events: none;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orbit-badge.b-btc {
+    top: 10px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #FFF7E0;
+    background: radial-gradient(circle at 30% 25%, #FFE082, #F7931A 60%, #A85200);
+    border: 1.5px solid #FFE59A;
+    box-shadow: 0 0 12px rgba(247, 147, 26, 0.55);
+    animation: floatBobA 3.5s ease-in-out infinite;
+  }
+
+  .orbit-badge.b-eth {
+    top: 18px;
+    left: 6px;
+    width: 18px;
+    height: 24px;
+    animation: floatBobB 4.1s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(126, 174, 255, 0.6));
+  }
+
+  .orbit-badge.b-thb {
+    bottom: 10px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #DCEBFF;
+    background: radial-gradient(circle at 30% 25%, #93B4E0, #4B6B94 65%, #2B405E);
+    border: 1.5px solid rgba(186, 214, 255, 0.65);
+    box-shadow: 0 0 10px rgba(94, 139, 255, 0.4);
+    animation: floatBobA 4.6s ease-in-out infinite reverse;
+  }
+
+  .donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: rgba(15, 25, 39, 0.35);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+  }
+
+  .legend-item:hover { background: rgba(26, 42, 62, 0.55); }
+  .legend-item.selected {
+    background: rgba(30, 48, 70, 0.72);
+    border-color: rgba(46, 230, 166, 0.42);
+    transform: translateX(3px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  .legend-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .legend-orb {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px currentColor, inset 0 2px 3px rgba(255,255,255,0.65);
+  }
+
+  .legend-sym {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #F2F7FC;
+  }
+
+  .legend-right {
+    text-align: right;
+    white-space: nowrap;
+    font-size: 0.82rem;
+  }
+
+  .legend-pct {
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .legend-val {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-left: 3px;
+  }
+
+  /* ==================== 3D METALLIC COIN AVATAR ==================== */
+  .coin-3d-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.78rem;
+    color: #FFFFFF;
+    position: relative;
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.55),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.45),
+      0 6px 14px rgba(0, 0, 0, 0.42);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .coin-3d-badge::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    pointer-events: none;
+  }
+
+  .coin-3d-badge.lg-sym { font-size: 1.25rem; }
+
+  .mini-item:hover .coin-3d-badge,
+  .coin-card:hover .coin-3d-badge {
+    transform: rotateY(22deg) scale(1.06);
+  }
+
+  /* ==================== MINI HOLDINGS LIST ==================== */
+  .mini-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .mini-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 13px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, rgba(22, 34, 50, 0.72) 0%, rgba(13, 21, 33, 0.84) 100%);
+    border: 1px solid rgba(148, 196, 232, 0.13);
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.2s ease;
+  }
+
+  .mini-item:active { transform: scale(0.985); }
+  .mini-item:hover { border-color: rgba(46, 230, 166, 0.35); }
+
+  .mini-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .mini-sym {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .mini-meta {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mini-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .mini-val {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .mini-pct {
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  /* ==================== SECTION HEADERS & FILTERS ==================== */
+  .section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+  }
+
+  .section-sub {
+    margin: 4px 0 0;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .filter-pills::-webkit-scrollbar { display: none; }
+
+  .filter-pill {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 196, 232, 0.16);
+    background: rgba(18, 29, 44, 0.78);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-pill.active {
+    background: linear-gradient(180deg, rgba(46, 230, 166, 0.22), rgba(16, 138, 98, 0.22));
+    border-color: rgba(46, 230, 166, 0.55);
+    color: var(--mint);
+    box-shadow: 0 0 14px rgba(46, 230, 166, 0.20);
+  }
+
+  /* ==================== HOLDINGS / WATCHLIST / CLOSED CARDS ==================== */
+  .cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .coin-card {
+    padding: 16px;
+  }
+
+  .coin-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .coin-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .coin-sym {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .coin-name {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .coin-price-col {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .coin-live-price {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    transition: color 0.25s ease;
+  }
+
+  .flash-up { color: var(--mint) !important; text-shadow: 0 0 10px rgba(46, 230, 166, 0.65); }
+  .flash-down { color: var(--red) !important; text-shadow: 0 0 10px rgba(255, 93, 115, 0.65); }
+
+  .coin-pnl {
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .metrics-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .wl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .metric-cell, .wl-cell {
+    padding: 9px 10px;
+    border-radius: 11px;
+    background: rgba(11, 19, 30, 0.72);
+    border: 1px solid rgba(148, 196, 232, 0.10);
+  }
+
+  .metric-label {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .metric-val {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #EEF6FF;
+    word-break: break-word;
+  }
+
+  /* Range Bar */
+  .range-box {
+    margin-bottom: 12px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    background: rgba(10, 17, 27, 0.68);
+    border: 1px solid rgba(148, 196, 232, 0.10);
+    position: relative;
+    z-index: 5;
+  }
+
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    gap: 4px;
+  }
+
+  .range-track {
+    position: relative;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(148, 196, 232, 0.14);
+    overflow: visible;
+  }
+
+  .range-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--red) 0%, var(--amber) 48%, var(--mint) 100%);
+    box-shadow: 0 0 10px rgba(46, 230, 166, 0.35);
+  }
+
+  .range-marker {
+    position: absolute;
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #FFFFFF;
+    border: 2.5px solid var(--mint);
+    box-shadow: 0 0 10px rgba(46, 230, 166, 0.85);
+  }
+
+  .badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 11px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    background: rgba(148, 196, 232, 0.12);
+    border: 1px solid rgba(148, 196, 232, 0.18);
+    color: #D2E3F4;
+  }
+
+  .tag.emerald {
+    background: rgba(46, 230, 166, 0.14);
+    border-color: rgba(46, 230, 166, 0.38);
+    color: var(--mint);
+  }
+  .tag.red {
+    background: rgba(255, 93, 115, 0.14);
+    border-color: rgba(255, 93, 115, 0.38);
+    color: #FF8294;
+  }
+  .tag.amber {
+    background: rgba(245, 185, 66, 0.14);
+    border-color: rgba(245, 185, 66, 0.38);
+    color: #FAD075;
+  }
+  .tag.purple {
+    background: rgba(167, 139, 250, 0.15);
+    border-color: rgba(167, 139, 250, 0.38);
+    color: #C4B5FD;
+  }
+
+  .note-box {
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: rgba(13, 23, 36, 0.65);
+    border-left: 3px solid rgba(46, 230, 166, 0.55);
+    font-size: 0.77rem;
+    color: #BDD0E4;
+    line-height: 1.5;
+    margin-bottom: 11px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .card-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 9px;
+    border-top: 1px solid rgba(148, 196, 232, 0.10);
+    font-size: 0.76rem;
+    position: relative;
+    z-index: 5;
+  }
+
+  .chart-link {
+    color: var(--mint);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  /* ==================== TAB 4: PERFORMANCE STATS ==================== */
+  .stats-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 15px;
+  }
+
+  .stat-box {
+    padding: 13px 10px;
+    text-align: center;
+  }
+
+  .stat-label {
+    display: block;
+    font-size: 0.70rem;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .stat-val {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .empty-state {
+    padding: 32px 18px;
+    text-align: center;
+    border-radius: var(--radius-xl);
+    background: rgba(16, 26, 40, 0.65);
+    border: 1px dashed rgba(148, 196, 232, 0.22);
+    color: var(--text-muted);
+    font-size: 0.86rem;
+  }
+
+  /* ==================== BOTTOM NAVIGATION ==================== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 460px;
+    height: var(--nav-h);
+    padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: linear-gradient(180deg, rgba(14, 23, 35, 0.88) 0%, rgba(8, 14, 22, 0.96) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(148, 196, 232, 0.14);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.50);
+    z-index: 40;
+  }
+
+  .nav-btn {
+    border: none;
+    background: none;
+    color: #7D93AC;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s ease, transform 0.16s ease;
+  }
+
+  .nav-btn:active { transform: scale(0.92); }
+
+  .nav-btn.active {
+    color: var(--mint);
+  }
+
+  .nav-btn.active svg {
+    filter: drop-shadow(0 0 8px rgba(46, 230, 166, 0.65));
+  }
+
+  .nav-btn.active::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    width: 34px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--mint);
+    box-shadow: 0 0 12px var(--mint);
+  }
+
+  /* ==================== LOCK SCREEN ==================== */
+  .lock-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+  }
+
+  .lock-container {
+    width: 100%;
+    max-width: 360px;
+    padding: 26px 22px;
+    text-align: center;
+  }
+
+  .lock-shield-lg {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 12px;
+    filter: drop-shadow(0 0 18px rgba(46, 230, 166, 0.55));
+    animation: shieldPulse 4s ease-in-out infinite;
+  }
+
+  .lock-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .lock-subtitle {
+    margin: 5px 0 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .endpoint-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(13, 22, 34, 0.85);
+    border: 1px solid rgba(148, 196, 232, 0.18);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .endpoint-badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  .endpoint-badge.connected .dot {
+    background: var(--mint);
+    box-shadow: 0 0 8px var(--mint);
+  }
+
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .pin-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(148, 196, 232, 0.35);
+    background: rgba(15, 25, 38, 0.7);
+    transition: all 0.18s ease;
+  }
+
+  .pin-dot.filled {
+    background: var(--mint);
+    border-color: var(--mint);
+    box-shadow: 0 0 12px var(--mint);
+    transform: scale(1.12);
+  }
+
+  .pin-dots.shake { animation: shakeX 0.36s ease; }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-7px); }
+    40%, 80% { transform: translateX(7px); }
+  }
+
+  .lock-error {
+    min-height: 18px;
+    font-size: 0.76rem;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .key-btn {
+    height: 52px;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 196, 232, 0.16);
+    background: linear-gradient(180deg, rgba(28, 43, 62, 0.78) 0%, rgba(14, 23, 35, 0.90) 100%);
+    color: #F4F9FF;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .key-btn:active {
+    transform: scale(0.93);
+    border-color: rgba(46, 230, 166, 0.55);
+    background: rgba(46, 230, 166, 0.18);
+  }
+
+  .key-btn.sub-key {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .remember-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 13px;
+    border: 1px solid rgba(110, 255, 210, 0.45);
+    background: linear-gradient(135deg, #16C78A 0%, #0BA270 100%);
+    color: #031A12;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(16, 196, 134, 0.28);
+    transition: transform 0.15s ease, filter 0.2s ease;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+  .lock-footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  .btn-ghost-sm {
+    background: none;
+    border: none;
+    color: #93ACC6;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .btn-ghost-sm:hover { color: var(--mint); }
+
+  /* ==================== MODALS ==================== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(3, 7, 12, 0.74);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 440px;
+    max-height: 86dvh;
+    overflow-y: auto;
+    border-radius: 22px;
+    background: linear-gradient(175deg, rgba(22, 35, 52, 0.96) 0%, rgba(11, 18, 29, 0.98) 100%);
+    border: 1px solid rgba(148, 196, 232, 0.22);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    padding: 18px 18px 22px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .modal-header h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 196, 232, 0.18);
+    background: rgba(15, 25, 38, 0.75);
+    color: #CBD5E1;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin: 0 0 5px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 196, 232, 0.20);
+    background: rgba(9, 15, 24, 0.85);
+    color: #F4F9FF;
+    font-size: 0.86rem;
+    outline: none;
+  }
+
+  .text-input:focus {
+    border-color: var(--mint);
+    box-shadow: 0 0 0 3px rgba(46, 230, 166, 0.14);
+  }
+
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .calc-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .calc-tab {
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 196, 232, 0.16);
+    background: rgba(12, 20, 31, 0.75);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .calc-tab.active {
+    background: rgba(46, 230, 166, 0.16);
+    border-color: rgba(46, 230, 166, 0.45);
+    color: var(--mint);
+  }
+
+  .calc-pane { display: none; }
+  .calc-pane.active { display: block; }
+
+  .calc-result-box {
+    padding: 12px;
+    border-radius: 13px;
+    background: rgba(8, 14, 22, 0.85);
+    border: 1px solid rgba(148, 196, 232, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.80rem;
+  }
+
+  .calc-res-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .setup-steps {
+    margin: 12px 0 14px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: rgba(10, 17, 27, 0.75);
+    border: 1px solid rgba(148, 196, 232, 0.12);
+    font-size: 0.76rem;
+    color: #B4C8DE;
+  }
+
+  .setup-steps ol {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-danger-ghost {
+    width: 100%;
+    padding: 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 93, 115, 0.35);
+    background: rgba(255, 93, 115, 0.10);
+    color: #FF8294;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ==================== TOAST ==================== */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--nav-h) + 16px);
+    transform: translateX(-50%);
+    z-index: 80;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(14, 26, 38, 0.94);
+    border: 1px solid rgba(46, 230, 166, 0.45);
+    color: #EBF9F4;
+    font-size: 0.80rem;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
 </head>
 <body>
-  <!-- ==================== PIN LOCK SCREEN ==================== -->
-  <div id="lock-screen" class="lock-screen">
-    <div class="lock-container">
-      <div class="lock-brand">
-        <div class="vault-logo-lg">
-          <img src="./icon.svg" alt="Crypto Vault" width="56" height="56" />
-        </div>
-        <h1>Crypto Vault</h1>
-        <p id="lock-subtitle" class="lock-subtitle">กรอกรหัส PIN เพื่อปลดล็อกพอร์ตส่วนตัว</p>
-      </div>
 
-      <!-- Endpoint Status Pill -->
+  <!-- Ambient Aurora + Perspective Grid + Floating Particles -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-grid"></div>
+  </div>
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== LOCK SCREEN ==================== -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="glass-card sheen-border lock-container">
+      <div class="tilt-glare"></div>
+      <div class="lock-shield-lg">
+        <svg viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="shieldGradLg" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8BFFCE"/>
+              <stop offset="48%" stop-color="#1FE09B"/>
+              <stop offset="100%" stop-color="#087E57"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 4L54 13V30.5C54 45.2 44.5 55.6 32 60C19.5 55.6 10 45.2 10 30.5V13L32 4Z" fill="url(#shieldGradLg)" stroke="#B8FFE4" stroke-width="2"/>
+          <path d="M22 32.5L29 39.5L43 24.5" stroke="#04291C" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="lock-title">Crypto Vault</h1>
+      <p class="lock-subtitle">กรอกรหัส PIN เพื่อปลดล็อกพอร์ต Google Sheets</p>
+
       <div id="endpoint-badge" class="endpoint-badge">
         <span class="dot"></span>
         <span id="endpoint-badge-text">ยังไม่ได้เชื่อมต่อ Google Sheets</span>
-        <button type="button" id="btn-open-setup-inline" class="link-btn">ตั้งค่า</button>
       </div>
 
-      <!-- PIN Dots -->
-      <div id="pin-dots" class="pin-dots" aria-label="PIN display">
-        <span class="pin-dot"></span>
-        <span class="pin-dot"></span>
-        <span class="pin-dot"></span>
-        <span class="pin-dot"></span>
-        <span class="pin-dot"></span>
-        <span class="pin-dot"></span>
+      <div id="pin-dots" class="pin-dots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div id="lock-error" class="lock-error"></div>
+
+      <div id="keypad" class="keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" id="btn-key-setup" class="key-btn sub-key">ตั้งค่า</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" id="btn-key-back" class="key-btn sub-key">⌫</button>
       </div>
 
-      <p id="lock-error" class="lock-error" role="alert"></p>
-
-      <!-- Remember Session Checkbox -->
       <label class="remember-row">
         <input type="checkbox" id="remember-session" checked />
-        <span>จำการปลดล็อกในเซสชันนี้ (ปิดเบราว์เซอร์แล้วล็อกใหม่)</span>
+        <span>จดจำเซสชันไว้ในแท็บนี้</span>
       </label>
 
-      <!-- Numeric Keypad -->
-      <div class="keypad" id="keypad">
-        <button type="button" class="key" data-key="1">1</button>
-        <button type="button" class="key" data-key="2">2</button>
-        <button type="button" class="key" data-key="3">3</button>
-        <button type="button" class="key" data-key="4">4</button>
-        <button type="button" class="key" data-key="5">5</button>
-        <button type="button" class="key" data-key="6">6</button>
-        <button type="button" class="key" data-key="7">7</button>
-        <button type="button" class="key" data-key="8">8</button>
-        <button type="button" class="key" data-key="9">9</button>
-        <button type="button" class="key key-fn" id="btn-key-setup" title="ตั้งค่าลิงก์เชื่อมชีต">⚙️</button>
-        <button type="button" class="key" data-key="0">0</button>
-        <button type="button" class="key key-fn" id="btn-key-back" aria-label="ลบ">⌫</button>
-      </div>
+      <button type="button" id="btn-unlock-submit" class="btn-primary">ปลดล็อก</button>
 
-      <div class="lock-actions">
-        <button type="button" id="btn-unlock-submit" class="btn-primary btn-full">ปลดล็อก</button>
-        <button type="button" id="btn-demo-mode" class="btn-ghost btn-full">ดูตัวอย่างหน้าตา (Demo Mode)</button>
+      <div class="lock-footer-links">
+        <button type="button" id="btn-open-setup-inline" class="btn-ghost-sm">วางลิงก์ Google Sheets</button>
+        <button type="button" id="btn-demo-mode" class="btn-ghost-sm">ดูโหมดตัวอย่าง (Demo)</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MAIN APP SHELL ==================== -->
   <div id="app-shell" class="app-shell hidden">
-    <!-- Top Sticky Header -->
-    <header class="app-header">
-      <div class="header-left">
-        <img src="./icon.svg" alt="" class="header-logo" width="32" height="32" />
-        <div>
-          <div class="header-title">Crypto Vault</div>
-          <div id="live-status" class="live-status">
-            <span class="status-dot"></span>
-            <span id="live-status-text">Live</span>
+
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-wrap">
+        <div class="shield-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="38" height="38" fill="none">
+            <defs>
+              <linearGradient id="shieldG" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9CFFD9"/>
+                <stop offset="45%" stop-color="#1CE09A"/>
+                <stop offset="100%" stop-color="#077A53"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 3L41 10V23.2C41 34.4 33.8 42.3 24 45.5C14.2 42.3 7 34.4 7 23.2V10L24 3Z" fill="url(#shieldG)" stroke="#C8FFEA" stroke-width="1.6"/>
+            <path d="M16.5 24.2L21.8 29.5L32.5 18.2" stroke="#052D1F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Crypto Vault</h1>
+          <div id="live-status" class="live-status realtime">
+            <span class="live-dot"></span>
+            <span id="live-status-text">เรียลไทม์ (Live)</span>
           </div>
         </div>
       </div>
+
       <div class="header-actions">
-        <button type="button" id="btn-open-calc" class="icon-btn" title="เครื่องคำนวณความเสี่ยง" aria-label="เครื่องคำนวณ">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
+        <button type="button" id="btn-open-calc" class="icon-btn" title="เครื่องคำนวณ Risk &amp; DCA" aria-label="เครื่องคำนวณ">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2.5"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="18"/></svg>
         </button>
-        <button type="button" id="btn-refresh" class="icon-btn" title="รีเฟรชข้อมูลล่าสุด" aria-label="รีเฟรช">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        <button type="button" id="btn-refresh" class="icon-btn" title="รีเฟรชข้อมูล" aria-label="รีเฟรช">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
         </button>
-        <button type="button" id="btn-open-settings" class="icon-btn" title="ตั้งค่าการเชื่อมต่อ" aria-label="ตั้งค่า">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button type="button" id="btn-open-settings" class="icon-btn" title="ตั้งค่า Google Sheets" aria-label="ตั้งค่า">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
-        <button type="button" id="btn-lock" class="icon-btn icon-btn-lock" title="ล็อกหน้าจอ" aria-label="ล็อก">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <button type="button" id="btn-lock" class="icon-btn gold-lock" title="ล็อกด้วย PIN" aria-label="ล็อกหน้าจอ">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- Demo Banner (hidden in live mode) -->
-    <div id="demo-banner" class="demo-banner hidden">
-      <span>🧪 โหมดตัวอย่าง (ข้อมูลสมมติ) — เชื่อม Google Sheets เพื่อดูพอร์ตจริง</span>
-      <button type="button" id="btn-demo-connect" class="demo-connect-btn">เชื่อมต่อเลย</button>
+    <!-- Optional Preview Mode Ribbon -->
+    <div id="demo-banner" class="preview-bar hidden">
+      <span>โหมดตัวอย่าง (Sample Data) • ไม่เชื่อมต่อข้อมูลจริง</span>
+      <button type="button" id="btn-demo-connect">เชื่อมชีตจริง</button>
     </div>
 
-    <!-- Main Scrollable Content -->
     <main class="main-content">
-      <!-- TAB 1: OVERVIEW -->
+
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
       <section id="tab-overview" class="tab-panel active">
-        <div class="hero-card">
+
+        <!-- Hero Card -->
+        <div class="glass-card sheen-border hero-card tilt-card">
+          <div class="tilt-glare"></div>
+
+          <!-- Floating & 3D Spinning Coins -->
+          <div class="hero-3d-ornaments" aria-hidden="true">
+            <div class="eth-crystal-float">
+              <svg viewBox="0 0 32 46" fill="none">
+                <polygon points="16,2 29,22 16,29 3,22" fill="url(#ethTop)" stroke="#E5F0FF" stroke-width="0.9"/>
+                <polygon points="16,2 29,22 16,29" fill="rgba(120,165,255,0.45)"/>
+                <polygon points="16,32 29,25 16,44 3,25" fill="url(#ethBot)" stroke="#D3E6FF" stroke-width="0.8"/>
+                <defs>
+                  <linearGradient id="ethTop" x1="4" y1="2" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#D6F4FF"/><stop offset="55%" stop-color="#89B4FF"/><stop offset="100%" stop-color="#7B61FF"/>
+                  </linearGradient>
+                  <linearGradient id="ethBot" x1="4" y1="25" x2="26" y2="44" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#6F9EFF"/><stop offset="100%" stop-color="#4A38B8"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="coin-3d-float">
+              <div class="coin-3d-spinner">
+                <div class="coin-face front">₿</div>
+                <div class="coin-face mid"></div>
+                <div class="coin-face back">₿</div>
+              </div>
+            </div>
+            <span class="sparkle-dot s1"></span>
+            <span class="sparkle-dot s2"></span>
+            <span class="sparkle-dot s3"></span>
+          </div>
+
           <div class="hero-top">
-            <span class="hero-label">มูลค่าพอร์ตรวม (THB)</span>
-            <span id="hero-updated" class="hero-updated">อัปเดตล่าสุด: —</span>
+            <span>มูลค่าพอร์ตรวม (THB)</span>
+            <span id="hero-updated" class="hero-updated tabular">อัปเดต —</span>
           </div>
-          <div id="hero-total-value" class="hero-value tabular">฿0.00</div>
+
+          <div class="hero-value-row">
+            <div id="hero-total-value" class="hero-value tabular">฿0.00</div>
+          </div>
+
           <div class="hero-pnl-row">
-            <span id="hero-pnl-pill" class="pnl-pill neutral tabular">฿0.00 (0.00%)</span>
-            <span class="hero-capital tabular">ทุนตั้งต้น <strong id="hero-initial-cap">฿0.00</strong></span>
+            <span id="hero-pnl-pill" class="pnl-pill tabular">—</span>
+            <span class="hero-cap">ทุนตั้งต้น <strong id="hero-initial-cap" class="tabular">฿0.00</strong></span>
           </div>
-          <div class="hero-subgrid">
-            <div class="hero-subitem">
+
+          <div class="hero-sub-grid">
+            <div class="hero-sub-tile">
               <span class="sub-label">เงินสดคงเหลือ</span>
               <span id="hero-cash" class="sub-val tabular">฿0.00</span>
             </div>
-            <div class="hero-subitem">
+            <div class="hero-sub-tile">
               <span class="sub-label">ออเดอร์ขายที่เปิดอยู่</span>
               <span id="hero-open-orders" class="sub-val tabular">฿0.00</span>
             </div>
-            <div class="hero-subitem">
+            <div id="hero-realized-tile" class="hero-sub-tile glow-emerald">
               <span class="sub-label">กำไรปิดแล้วสะสม</span>
               <span id="hero-realized" class="sub-val tabular">฿0.00</span>
             </div>
@@ -143,36 +1931,56 @@
         </div>
 
         <!-- Urgent Alerts -->
-        <div id="alerts-section" class="alerts-section hidden">
-          <div class="section-header-sm">
-            <h2>แจ้งเตือนสำคัญ</h2>
-          </div>
+        <div id="alerts-section" class="alerts-section">
+          <h2 class="section-title-sm">แจ้งเตือนสำคัญ</h2>
           <div id="alerts-list" class="alerts-list"></div>
         </div>
 
-        <!-- Allocation Donut Chart -->
-        <div class="card">
+        <!-- 3D Allocation Donut Card -->
+        <div class="glass-card sheen-border card-block tilt-card">
+          <div class="tilt-glare"></div>
           <div class="card-header">
             <h2>สัดส่วนพอร์ต (Allocation)</h2>
-            <span id="holding-count-badge" class="muted-badge">0 เหรียญ</span>
+            <span id="holding-count-badge" class="glass-pill-badge">0 เหรียญ</span>
           </div>
+
           <div class="donut-layout">
-            <div class="donut-wrap" id="donut-chart-wrap"></div>
-            <div class="donut-legend" id="donut-legend"></div>
+            <div id="donut-stage" class="donut-stage" aria-label="กราฟโดนัท 3 มิติ หมุนและแตะเลือกชิ้นส่วนได้">
+              <canvas id="donut-3d-canvas"></canvas>
+              <div class="donut-center-overlay">
+                <span id="donut-center-label" class="donut-center-label">มูลค่ารวม</span>
+                <span id="donut-center-val" class="donut-center-val tabular">฿0</span>
+              </div>
+              <div class="orbit-badge b-btc" aria-hidden="true">₿</div>
+              <div class="orbit-badge b-eth" aria-hidden="true">
+                <svg viewBox="0 0 24 34" fill="none" width="16" height="22">
+                  <polygon points="12,1 22,16 12,21 2,16" fill="#9AC5FF" stroke="#EAF4FF" stroke-width="1"/>
+                  <polygon points="12,23 22,18 12,33 2,18" fill="#6E82FF" stroke="#D2E4FF" stroke-width="0.9"/>
+                </svg>
+              </div>
+              <div class="orbit-badge b-thb" aria-hidden="true">฿</div>
+            </div>
+
+            <div id="donut-legend" class="donut-legend"></div>
+          </div>
+
+          <div class="donut-hint">
+            <span>↻ ลากเพื่อหมุน 3D รอบทิศทาง • แตะชิ้นส่วนหรือรายการเพื่อเด้งเลือก</span>
           </div>
         </div>
 
         <!-- Mini Quick Overview of Holdings -->
-        <div class="card">
+        <div class="glass-card sheen-border card-block">
           <div class="card-header">
             <h2>สรุปสถานะรายเหรียญ</h2>
             <button type="button" class="text-link" data-jump-tab="holdings">ดูทั้งหมด →</button>
           </div>
           <div id="overview-mini-list" class="mini-list"></div>
         </div>
+
       </section>
 
-      <!-- TAB 2: HOLDINGS -->
+      <!-- ==================== TAB 2: HOLDINGS ==================== -->
       <section id="tab-holdings" class="tab-panel">
         <div class="section-head">
           <div>
@@ -191,38 +1999,38 @@
         <div id="holdings-list" class="cards-stack"></div>
       </section>
 
-      <!-- TAB 3: DAILY WATCHLIST -->
+      <!-- ==================== TAB 3: DAILY WATCHLIST ==================== -->
       <section id="tab-watchlist" class="tab-panel">
         <div class="section-head">
           <div>
             <h2>เหรียญน่าจับตาประจำวัน</h2>
-            <p class="section-sub">คัดกรองด้วย EMA 20/50/200 • RSI • MACD • BB • Volume</p>
+            <p class="section-sub">คัดกรองด้วย EMA 20/50/200 • RSI • MACD • BB • ATR • Volume</p>
           </div>
-          <span id="watchlist-date-badge" class="muted-badge">—</span>
+          <span id="watchlist-date-badge" class="glass-pill-badge">—</span>
         </div>
 
         <div id="watchlist-list" class="cards-stack"></div>
       </section>
 
-      <!-- TAB 4: CLOSED TRADES -->
+      <!-- ==================== TAB 4: CLOSED TRADES ==================== -->
       <section id="tab-history" class="tab-panel">
         <div class="section-head">
           <div>
             <h2>ประวัติการขาย (Closed Trades)</h2>
-            <p class="section-sub">สรุปผลกำไร–ขาดทุนที่รับรู้จริง</p>
+            <p class="section-sub">สรุปผลกำไร–ขาดทุนที่รับรู้จริงหลังหักค่าธรรมเนียม</p>
           </div>
         </div>
 
         <div class="stats-grid-3">
-          <div class="stat-box">
+          <div id="hist-pnl-card" class="glass-card sheen-border stat-box profit-accent">
             <span class="stat-label">กำไรสุทธิสะสม</span>
             <span id="hist-total-pnl" class="stat-val tabular">฿0.00</span>
           </div>
-          <div class="stat-box">
+          <div class="glass-card stat-box">
             <span class="stat-label">จำนวนไม้ที่ปิด</span>
             <span id="hist-trade-count" class="stat-val tabular">0</span>
           </div>
-          <div class="stat-box">
+          <div class="glass-card stat-box">
             <span class="stat-label">Win Rate</span>
             <span id="hist-win-rate" class="stat-val tabular">—</span>
           </div>
@@ -230,27 +2038,29 @@
 
         <div id="closed-trades-list" class="cards-stack"></div>
       </section>
+
     </main>
 
     <!-- Bottom Navigation Bar -->
     <nav class="bottom-nav" aria-label="เมนูหลัก">
       <button type="button" class="nav-btn active" data-tab="overview">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 20v-9.5z"/><polyline points="9 21.5 9 13 15 13 15 21.5"/></svg>
         <span>ภาพรวม</span>
       </button>
       <button type="button" class="nav-btn" data-tab="holdings">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>
         <span>พอร์ต</span>
       </button>
       <button type="button" class="nav-btn" data-tab="watchlist">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
         <span>น่าจับตา</span>
       </button>
       <button type="button" class="nav-btn" data-tab="history">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polyline points="12 6.5 12 12 15.8 14"/></svg>
         <span>ประวัติ</span>
       </button>
     </nav>
+
   </div>
 
   <!-- ==================== MODAL: ENDPOINT SETUP ==================== -->
@@ -260,108 +2070,1814 @@
         <h3>ตั้งค่าการเชื่อมต่อ Google Sheets</h3>
         <button type="button" class="modal-close" data-close-modal="modal-setup">✕</button>
       </div>
-      <div class="modal-body">
-        <p class="modal-desc">
-          วางลิงก์ <strong>Google Apps Script Web App URL</strong> ของคุณด้านล่าง ลิงก์จะถูกบันทึกเฉพาะบนอุปกรณ์นี้ และไฟล์ Google Sheets ของคุณจะยังคงเป็นส่วนตัว (Private 100%)
-        </p>
-        <label class="field-label" for="input-endpoint-url">Apps Script Web App URL</label>
-        <input type="url" id="input-endpoint-url" class="text-input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 12px;">
+        วางลิงก์ <strong>Google Apps Script Web App URL</strong> ของคุณด้านล่าง ใช้คีย์เดิม (<code style="color:var(--mint)">cv_endpoint_url_v1</code>) เพื่อซิงก์ชีตส่วนตัว 100%
+      </p>
+      <label class="field-label" for="input-endpoint-url">Apps Script Web App URL</label>
+      <input type="url" id="input-endpoint-url" class="text-input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
 
-        <div class="setup-steps">
-          <div class="setup-steps-title">วิธีรับลิงก์ (ทำครั้งเดียว ~1 นาที):</div>
-          <ol>
-            <li>เปิดไฟล์ Google Sheets ของคุณ → เมนู <strong>ส่วนขยาย (Extensions) → Apps Script</strong></li>
-            <li>วางโค้ดจากไฟล์ <code>apps-script/Code.gs</code> และตั้งรหัส <strong>APP_PIN</strong> ที่ต้องการ</li>
-            <li>กด <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>) แล้วก๊อปปี้ลิงก์มาวางที่นี่</li>
-          </ol>
-        </div>
+      <div class="setup-steps">
+        <strong>วิธีเชื่อมต่อ (ใช้ลิงก์เดิมจากเว็บ Crypto Vault ได้เลย):</strong>
+        <ol>
+          <li>วางลิงก์ Apps Script ที่ขึ้นต้นด้วย <code>https://script.google.com/</code></li>
+          <li>กดบันทึกลิงก์ แล้วปลดล็อกด้วยรหัส PIN เดิมของคุณ</li>
+          <li>เว็บจะซิงก์ Google Sheets และเชื่อมต่อราคาสด Bitkub WebSocket อัตโนมัติ</li>
+        </ol>
+      </div>
 
-        <div class="modal-actions">
-          <button type="button" id="btn-save-endpoint" class="btn-primary btn-full">บันทึกลิงก์เชื่อมต่อ</button>
-          <button type="button" id="btn-clear-endpoint" class="btn-danger-ghost btn-full">ล้างค่าการเชื่อมต่อบนเครื่องนี้</button>
-        </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-save-endpoint" class="btn-primary">บันทึกลิงก์เชื่อมต่อ</button>
+        <button type="button" id="btn-clear-endpoint" class="btn-danger-ghost">ล้างค่าการเชื่อมต่อบนเครื่องนี้</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: RISK CALCULATOR ==================== -->
+  <!-- ==================== MODAL: RISK & DCA CALCULATOR ==================== -->
   <div id="modal-calc" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <h3>เครื่องคำนวณความเสี่ยง &amp; DCA</h3>
         <button type="button" class="modal-close" data-close-modal="modal-calc">✕</button>
       </div>
-      <div class="modal-body">
-        <div class="calc-tabs">
-          <button type="button" class="calc-tab active" data-calc-tab="risk">คำนวณ SL / TP &amp; R:R</button>
-          <button type="button" class="calc-tab" data-calc-tab="dca">จำลองถัวเฉลี่ย (DCA)</button>
-        </div>
 
-        <!-- Risk Calculator Pane -->
-        <div id="calc-pane-risk" class="calc-pane active">
-          <div class="form-grid-2">
-            <div>
-              <label class="field-label" for="calc-budget">เงินลงทุน (THB)</label>
-              <input type="number" id="calc-budget" class="text-input tabular" value="1000" step="any" />
-            </div>
-            <div>
-              <label class="field-label" for="calc-spread">ประเภทคู่เทรด (Spread)</label>
-              <select id="calc-spread" class="text-input">
-                <option value="0.04">Native Pair (~0.04%)</option>
-                <option value="1.50" selected>Global Liquidity (~1.50%)</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label" for="calc-entry">ราคาเข้าซื้อ (THB)</label>
-              <input type="number" id="calc-entry" class="text-input tabular" value="90" step="any" />
-            </div>
-            <div>
-              <label class="field-label" for="calc-fee">ค่าธรรมเนียมต่อขา (%)</label>
-              <input type="number" id="calc-fee" class="text-input tabular" value="0.25" step="0.01" />
-            </div>
-            <div>
-              <label class="field-label" for="calc-sl">จุด Stop-Loss (THB)</label>
-              <input type="number" id="calc-sl" class="text-input tabular" value="84" step="any" />
-            </div>
-            <div>
-              <label class="field-label" for="calc-tp">เป้าหมาย Take-Profit (THB)</label>
-              <input type="number" id="calc-tp" class="text-input tabular" value="104" step="any" />
-            </div>
+      <div class="calc-tabs">
+        <button type="button" class="calc-tab active" data-calc-tab="risk">คำนวณ SL / TP &amp; R:R</button>
+        <button type="button" class="calc-tab" data-calc-tab="dca">จำลองถัวเฉลี่ย (DCA)</button>
+      </div>
+
+      <div id="calc-pane-risk" class="calc-pane active">
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="calc-budget">เงินลงทุน (THB)</label>
+            <input type="number" id="calc-budget" class="text-input tabular" value="1000" step="any" />
           </div>
-
-          <div id="calc-risk-result" class="calc-result-box"></div>
-        </div>
-
-        <!-- DCA Calculator Pane -->
-        <div id="calc-pane-dca" class="calc-pane">
-          <div class="form-grid-2">
-            <div>
-              <label class="field-label" for="dca-qty">จำนวนเหรียญเดิม</label>
-              <input type="number" id="dca-qty" class="text-input tabular" value="0.01" step="any" />
-            </div>
-            <div>
-              <label class="field-label" for="dca-avg">ต้นทุนเฉลี่ยเดิม (THB)</label>
-              <input type="number" id="dca-avg" class="text-input tabular" value="2000000" step="any" />
-            </div>
-            <div>
-              <label class="field-label" for="dca-add-thb">เงินซื้อเพิ่ม (THB)</label>
-              <input type="number" id="dca-add-thb" class="text-input tabular" value="5000" step="any" />
-            </div>
-            <div>
-              <label class="field-label" for="dca-add-price">ราคาที่จะซื้อเพิ่ม (THB)</label>
-              <input type="number" id="dca-add-price" class="text-input tabular" value="1600000" step="any" />
-            </div>
+          <div>
+            <label class="field-label" for="calc-spread">ประเภทคู่เทรด (Spread)</label>
+            <select id="calc-spread" class="text-input">
+              <option value="0.05" selected>Native Pair (~0.05%)</option>
+              <option value="1.45">Global Liquidity (~1.45%)</option>
+            </select>
           </div>
-
-          <div id="calc-dca-result" class="calc-result-box"></div>
+          <div>
+            <label class="field-label" for="calc-entry">ราคาเข้าซื้อ (THB)</label>
+            <input type="number" id="calc-entry" class="text-input tabular" value="54000" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="calc-fee">ค่าธรรมเนียมต่อขา (%)</label>
+            <input type="number" id="calc-fee" class="text-input tabular" value="0.25" step="0.01" />
+          </div>
+          <div>
+            <label class="field-label" for="calc-sl">จุด Stop-Loss (THB)</label>
+            <input type="number" id="calc-sl" class="text-input tabular" value="49500" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="calc-tp">เป้าหมาย Take-Profit (THB)</label>
+            <input type="number" id="calc-tp" class="text-input tabular" value="60000" step="any" />
+          </div>
         </div>
+        <div id="calc-risk-result" class="calc-result-box"></div>
+      </div>
+
+      <div id="calc-pane-dca" class="calc-pane">
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="dca-qty">จำนวนเหรียญเดิม</label>
+            <input type="number" id="dca-qty" class="text-input tabular" value="0.001" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="dca-avg">ต้นทุนเฉลี่ยเดิม (THB)</label>
+            <input type="number" id="dca-avg" class="text-input tabular" value="2000000" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="dca-add-thb">เงินซื้อเพิ่ม (THB)</label>
+            <input type="number" id="dca-add-thb" class="text-input tabular" value="1000" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="dca-add-price">ราคาที่จะซื้อเพิ่ม (THB)</label>
+            <input type="number" id="dca-add-price" class="text-input tabular" value="1700000" step="any" />
+          </div>
+        </div>
+        <div id="calc-dca-result" class="calc-result-box"></div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="./app.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== CONFIG & COMPATIBLE STORAGE KEYS ==================== */
+  const STORAGE_ENDPOINT_KEY = 'cv_endpoint_url_v1';
+  const SESSION_PIN_KEY = 'cv_session_pin_v1';
+  const MIN_PIN_LEN = 4;
+  const MAX_PIN_LEN = 6;
+
+  // Production mode: starts locked on PIN screen; zero real portfolio data or PIN stored in public code
+  const AUTO_PREVIEW = false;
+
+  const COIN_STYLES = {
+    BTC:    { color: '#F7931A', grad: 'radial-gradient(circle at 30% 24%, #FFE184 0%, #F7931A 52%, #AD5500 100%)', label: '₿', lg: true },
+    PYBOBO: { color: '#F0B90B', grad: 'radial-gradient(circle at 30% 24%, #FFF099 0%, #E5AE12 55%, #8C6200 100%)', label: 'PYBO', lg: false },
+    THB:    { color: '#6485B0', grad: 'radial-gradient(circle at 30% 24%, #A8C5EA 0%, #5B7BA6 55%, #2C415E 100%)', label: '฿', lg: true },
+    ETH:    { color: '#7896FF', grad: 'radial-gradient(circle at 30% 24%, #C7D9FF 0%, #627EEA 55%, #324494 100%)', label: 'Ξ', lg: true },
+    BNB:    { color: '#F3BA2F', grad: 'radial-gradient(circle at 30% 24%, #FFE896 0%, #F0B90B 55%, #9B6E00 100%)', label: 'BNB', lg: false },
+    XRP:    { color: '#38BDF8', grad: 'radial-gradient(circle at 30% 24%, #BAE6FD 0%, #2B8AE2 55%, #16487D 100%)', label: 'XRP', lg: false },
+    UNI:    { color: '#FF4CA2', grad: 'radial-gradient(circle at 30% 24%, #FFB8DC 0%, #EC3A8C 55%, #8A174D 100%)', label: 'UNI', lg: false },
+    CC:     { color: '#A78BFA', grad: 'radial-gradient(circle at 30% 24%, #DDD6FE 0%, #8B5CF6 55%, #4C1D95 100%)', label: 'CC', lg: false },
+    CFG:    { color: '#2EC4E6', grad: 'radial-gradient(circle at 30% 24%, #A5F3FC 0%, #1CA3C4 55%, #0D566A 100%)', label: 'CFG', lg: false },
+    LIT:    { color: '#2EE6A6', grad: 'radial-gradient(circle at 30% 24%, #A7F3D0 0%, #10B981 55%, #065F46 100%)', label: 'LIT', lg: false }
+  };
+
+  /* Purely fictional sample dataset for UI preview only (Demo Mode) */
+  const DEMO_PAYLOAD = {
+    ok: true,
+    updatedAt: new Date().toISOString(),
+    summary: {
+      initialCapital: 10000,
+      cashThb: 1200,
+      lastSheetUpdate: 'โหมดตัวอย่าง (Sample Data)'
+    },
+    holdings: [
+      {
+        symbol: 'BTC',
+        name: 'Bitcoin',
+        qty: 0.003,
+        avgCost: 2000000,
+        costThb: 6000,
+        limitSell: null,
+        expectedNetThb: null,
+        expectedPnlThb: null,
+        strategy: 'ถือยาว (Core Hold)',
+        stopLoss: 'เฝ้าระวัง < 1,500,000',
+        notes: 'ตัวอย่างข้อมูลสำหรับดูหน้าตาเว็บแอป (ไม่เชื่อมข้อมูลจริง)'
+      },
+      {
+        symbol: 'ETH',
+        name: 'Ethereum',
+        qty: 0.035,
+        avgCost: 52000,
+        costThb: 1820,
+        limitSell: 57500,
+        expectedNetThb: 2007.47,
+        expectedPnlThb: 187.47,
+        strategy: 'ตั้ง Limit Sell ล็อกกำไร',
+        stopLoss: '49,500',
+        notes: 'ตัวอย่างการ์ดแสดงแถบ Stop-Loss ถึงเป้าขาย'
+      },
+      {
+        symbol: 'SOL',
+        name: 'Solana',
+        qty: 0.45,
+        avgCost: 2180,
+        costThb: 981,
+        limitSell: 2400,
+        expectedNetThb: 1077.3,
+        expectedPnlThb: 96.3,
+        strategy: 'เก็งรอบสั้น (Swing)',
+        stopLoss: '1,980',
+        notes: 'ด่วน! ตัวอย่างป้ายแจ้งเตือนความเสี่ยง/อีเวนต์สำคัญ'
+      }
+    ],
+    closedTrades: [
+      {
+        date: '2026-12-20',
+        symbol: 'ETH',
+        qty: 0.02,
+        avgCost: 50000,
+        sellPrice: 54500,
+        costThb: 1000,
+        netReceivedThb: 1087.28,
+        pnlThb: 87.28,
+        pnlPct: 8.73,
+        notes: 'ตัวอย่างรายการปิดทำกำไรแล้ว'
+      }
+    ],
+    watchlist: [
+      {
+        date: '2026-12-26',
+        symbol: 'ETH/THB',
+        pairType: 'Native (0.04%)',
+        scanPrice: 54000,
+        entryZone: '52,200 - 53,000',
+        stopLoss: 49300,
+        targets: '57,080 / 60,000',
+        rr: '1:2.5',
+        rationale: 'ตัวอย่างสัญญาณ: Higher Low ชัดเจน ยืนเหนือ EMA20 และทะลุ 4H EMA200 พร้อม Volume ขยายตัว'
+      },
+      {
+        date: '2026-12-26',
+        symbol: 'SOL/THB',
+        pairType: 'Native (0.08%)',
+        scanPrice: 2080,
+        entryZone: '2,000 - 2,090',
+        stopLoss: 1920,
+        targets: '2,320 / 2,500',
+        rr: '1:2.4',
+        rationale: 'ตัวอย่างสัญญาณ: ราคากำลังย่อทดสอบโซนเข้าซื้อ RSI 54 ไม่ Overbought'
+      }
+    ],
+    prices: {
+      BTC: { last: 1720000, pct24h: 1.45 },
+      ETH: { last: 54200, pct24h: 2.1 },
+      SOL: { last: 2065, pct24h: -0.8 }
+    }
+  };
+
+  /* ==================== STATE ==================== */
+  const state = {
+    pinBuffer: '',
+    activePin: '',
+    isDemo: false,
+    activeTab: 'overview',
+    filter: 'all',
+    data: null,
+    isLoading: false,
+    ws: null,
+    wsConnected: false,
+    wsReconnectTimer: null,
+    wsBackoffMs: 1500,
+    pollTimer: null,
+    renderTimer: null,
+    priceFlash: {},
+    selectedSliceIdx: -1 // -1 = show total in center while BTC gently floats popped-out in 3D
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatThb(num, decimals = 2) {
+    if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+    const n = Number(num);
+    const neg = n < 0 ? '-' : '';
+    return neg + '฿' + Math.abs(n).toLocaleString('th-TH', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function formatSignedThb(num, decimals = 2) {
+    if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+    const n = Number(num);
+    const sign = n > 0 ? '+' : n < 0 ? '-' : '';
+    return sign + '฿' + Math.abs(n).toLocaleString('th-TH', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function formatSmartPrice(num) {
+    if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+    const n = Number(num);
+    if (n === 0) return '฿0';
+    const abs = Math.abs(n);
+    let maxDec = 2;
+    if (abs < 0.001) maxDec = 8;
+    else if (abs < 0.1) maxDec = 7;
+    else if (abs < 10) maxDec = 4;
+    else if (abs < 1000) maxDec = 3;
+    return '฿' + n.toLocaleString('th-TH', {
+      minimumFractionDigits: abs >= 100 ? 2 : 0,
+      maximumFractionDigits: maxDec
+    });
+  }
+
+  function formatQty(num) {
+    const n = Number(num);
+    if (!Number.isFinite(n)) return '0';
+    if (Math.abs(n) >= 100) return n.toLocaleString('th-TH', { maximumFractionDigits: 2 });
+    if (Math.abs(n) >= 1) return n.toLocaleString('th-TH', { maximumFractionDigits: 4 });
+    return n.toLocaleString('th-TH', { maximumFractionDigits: 8 });
+  }
+
+  function parseFirstNumber(text) {
+    if (typeof text === 'number') return Number.isFinite(text) ? text : null;
+    if (!text) return null;
+    const m = String(text).replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  }
+
+  function parseRange(text) {
+    if (!text) return null;
+    const m = String(text).replace(/,/g, '').match(/\d+(\.\d+)?/g);
+    if (!m || m.length < 2) return null;
+    const a = parseFloat(m[0]), b = parseFloat(m[1]);
+    return { min: Math.min(a, b), max: Math.max(a, b) };
+  }
+
+  function getCoinStyle(sym) {
+    const key = String(sym || '').toUpperCase().split('/')[0].trim();
+    if (COIN_STYLES[key]) return COIN_STYLES[key];
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) hash = key.charCodeAt(i) + ((hash << 5) - hash);
+    const palette = [
+      { color: '#2EE6A6', grad: 'radial-gradient(circle at 30% 24%, #A7F3D0, #10B981 55%, #065F46)' },
+      { color: '#38D9F5', grad: 'radial-gradient(circle at 30% 24%, #BAE6FD, #0EA5E9 55%, #075985)' },
+      { color: '#A78BFA', grad: 'radial-gradient(circle at 30% 24%, #DDD6FE, #8B5CF6 55%, #4C1D95)' },
+      { color: '#F7931A', grad: 'radial-gradient(circle at 30% 24%, #FDE68A, #F59E0B 55%, #92400E)' }
+    ];
+    const p = palette[Math.abs(hash) % palette.length];
+    return { color: p.color, grad: p.grad, label: key.slice(0, 4), lg: false };
+  }
+
+  function coinBadgeHtml(sym) {
+    const st = getCoinStyle(sym);
+    return `<div class="coin-3d-badge ${st.lg ? 'lg-sym' : ''}" style="background:${st.grad}">${escapeHtml(st.label)}</div>`;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  function getEndpointUrl() {
+    try { return (localStorage.getItem(STORAGE_ENDPOINT_KEY) || '').trim(); } catch (_) { return ''; }
+  }
+
+  /* ==================== FLOATING PARTICLES BACKGROUND (60fps 2D CANVAS) ==================== */
+  const ParticlesEngine = (() => {
+    const canvas = $('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dpr = 1, raf = 0;
+    const pts = [];
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function seed() {
+      pts.length = 0;
+      const count = 32;
+      for (let i = 0; i < count; i++) {
+        const isOrange = i % 3 === 0;
+        pts.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.1 + Math.random() * 2.1,
+          vx: (Math.random() - 0.5) * 0.16,
+          vy: -(0.12 + Math.random() * 0.24),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.012 + Math.random() * 0.02,
+          rgb: isOrange ? '247, 165, 58' : '46, 230, 166'
+        });
+      }
+    }
+
+    function tick() {
+      if (document.visibilityState !== 'visible') { raf = 0; return; }
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.phase += p.speed;
+        if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+        if (p.x < -12) p.x = w + 12;
+        if (p.x > w + 12) p.x = -12;
+        const alpha = 0.22 + 0.48 * (0.5 + 0.5 * Math.sin(p.phase));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2);
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.6);
+        g.addColorStop(0, `rgba(${p.rgb}, ${alpha.toFixed(3)})`);
+        g.addColorStop(1, `rgba(${p.rgb}, 0)`);
+        ctx.fillStyle = g;
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    function start() { if (!raf) raf = requestAnimationFrame(tick); }
+
+    resize();
+    seed();
+    window.addEventListener('resize', () => { resize(); seed(); }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') start();
+    });
+    start();
+    return { start };
+  })();
+
+  /* ==================== TRUE 3D WEBGL EXTRUDED DONUT ENGINE (ZERO CDN / ZERO CSP ERRORS) ==================== */
+  const Donut3DEngine = (() => {
+    const canvas = $('donut-3d-canvas');
+    const stage = $('donut-stage');
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' })
+            || canvas.getContext('experimental-webgl', { alpha: true, antialias: true });
+
+    let slices = [];
+    let sliceSig = '';
+    let selectedIdx = -1; // -1 shows total value in center while top slice gently floats out
+    let totalVal = 0;
+
+    // 2D Canvas fallback context if WebGL is disabled in any viewer
+    const ctx2d = gl ? null : canvas.getContext('2d');
+
+    // Orbit camera state (with damping)
+    let rotX = -0.34;
+    let rotY = 0.24;
+    let targetRotX = -0.34;
+    let targetRotY = 0.24;
+    let isDragging = false;
+    let movedDist = 0;
+    let lastX = 0, lastY = 0;
+    let autoSpin = true;
+    let resumeSpinTimer = null;
+    let rafId = 0;
+    let isPaused = false;
+    let popAmounts = [];
+
+    // Hex to normalized RGB
+    function hexToRgb(hex) {
+      const c = String(hex || '#2EE6A6').replace('#', '');
+      const n = parseInt(c.length === 3 ? c.split('').map(x => x + x).join('') : c, 16);
+      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    }
+
+    // Minimal 4x4 matrix math
+    function mat4Perspective(fov, aspect, near, far) {
+      const f = 1.0 / Math.tan(fov / 2), nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ]);
+    }
+    function mat4Mul(a, b) {
+      const o = new Float32Array(16);
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+          o[j * 4 + i] =
+            a[0 * 4 + i] * b[j * 4 + 0] +
+            a[1 * 4 + i] * b[j * 4 + 1] +
+            a[2 * 4 + i] * b[j * 4 + 2] +
+            a[3 * 4 + i] * b[j * 4 + 3];
+        }
+      }
+      return o;
+    }
+    function mat4Translate(x, y, z) {
+      return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]);
+    }
+    function mat4RotX(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+    }
+    function mat4RotY(a) {
+      const c = Math.cos(a), s = Math.sin(a);
+      return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+    }
+
+    // WebGL setup
+    let prog = null, loc = {}, meshes = [];
+    if (gl) {
+      const vsSrc = `
+        attribute vec3 aPos;
+        attribute vec3 aNorm;
+        uniform mat4 uMVP;
+        uniform mat4 uModel;
+        varying vec3 vNorm;
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = uModel * vec4(aPos, 1.0);
+          vWorldPos = wp.xyz;
+          vNorm = normalize(mat3(uModel) * aNorm);
+          gl_Position = uMVP * vec4(aPos, 1.0);
+        }
+      `;
+      const fsSrc = `
+        precision mediump float;
+        uniform vec3 uColor;
+        uniform float uGlow;
+        varying vec3 vNorm;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 N = normalize(vNorm);
+          vec3 V = normalize(vec3(0.0, 0.0, 4.6) - vWorldPos);
+          vec3 L1 = normalize(vec3(-0.65, 0.85, 0.95));
+          vec3 L2 = normalize(vec3(0.95, 0.40, 0.35));
+          vec3 L3 = normalize(vec3(0.20, -0.90, 0.45));
+
+          float diff1 = max(dot(N, L1), 0.0);
+          float diff2 = max(dot(N, L2), 0.0);
+          float diff3 = max(dot(N, L3), 0.0);
+
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          float spec1 = pow(max(dot(N, H1), 0.0), 42.0);
+          float spec2 = pow(max(dot(N, H2), 0.0), 22.0);
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+
+          vec3 base = uColor * (0.34 + 0.68 * diff1 + 0.20 * diff3);
+          vec3 mintRim = vec3(0.32, 0.95, 0.78) * (0.28 * diff2 + 0.45 * fresnel);
+          vec3 specular = vec3(1.0, 0.98, 0.94) * (0.72 * spec1) + uColor * (0.35 * spec2);
+          vec3 emissive = uColor * (0.14 + uGlow * 0.28);
+
+          gl_FragColor = vec4(base + mintRim + specular + emissive, 0.97);
+        }
+      `;
+
+      function compile(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        return sh;
+      }
+      prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      loc = {
+        aPos: gl.getAttribLocation(prog, 'aPos'),
+        aNorm: gl.getAttribLocation(prog, 'aNorm'),
+        uMVP: gl.getUniformLocation(prog, 'uMVP'),
+        uModel: gl.getUniformLocation(prog, 'uModel'),
+        uColor: gl.getUniformLocation(prog, 'uColor'),
+        uGlow: gl.getUniformLocation(prog, 'uGlow')
+      };
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0, 0, 0, 0);
+    }
+
+    // Build Beveled Extruded 3D Annular Sector Mesh
+    function createSectorMesh(a0, a1, rIn, rOut, depth, segs) {
+      const pos = [], norm = [];
+      const h = depth * 0.5;
+      const bev = 0.065;
+      const profile = [
+        [rIn + bev,  h],
+        [rOut - bev, h],
+        [rOut,       h - bev],
+        [rOut,      -h + bev],
+        [rOut - bev,-h],
+        [rIn + bev, -h],
+        [rIn,       -h + bev],
+        [rIn,        h - bev]
+      ];
+      const pNorms = [
+        [0, 1], [0.707, 0.707], [1, 0], [0.707, -0.707],
+        [0, -1], [-0.707, -0.707], [-1, 0], [-0.707, 0.707]
+      ];
+
+      function pushTri(p1, p2, p3, n1, n2, n3) {
+        pos.push(p1[0],p1[1],p1[2], p2[0],p2[1],p2[2], p3[0],p3[1],p3[2]);
+        norm.push(n1[0],n1[1],n1[2], n2[0],n2[1],n2[2], n3[0],n3[1],n3[2]);
+      }
+
+      const steps = Math.max(8, segs);
+      for (let s = 0; s < steps; s++) {
+        const t0 = a0 + (a1 - a0) * (s / steps);
+        const t1 = a0 + (a1 - a0) * ((s + 1) / steps);
+        const c0 = Math.cos(t0), sn0 = Math.sin(t0);
+        const c1 = Math.cos(t1), sn1 = Math.sin(t1);
+
+        for (let k = 0; k < profile.length; k++) {
+          const kn = (k + 1) % profile.length;
+          const [ra, za] = profile[k];
+          const [rb, zb] = profile[kn];
+          const [nr, nz] = pNorms[k];
+
+          const v00 = [ra * c0, ra * sn0, za];
+          const v10 = [rb * c0, rb * sn0, zb];
+          const v11 = [rb * c1, rb * sn1, zb];
+          const v01 = [ra * c1, ra * sn1, za];
+
+          const n0 = [nr * c0, nr * sn0, nz];
+          const n1 = [nr * c1, nr * sn1, nz];
+
+          pushTri(v00, v10, v11, n0, n0, n1);
+          pushTri(v00, v11, v01, n0, n1, n1);
+        }
+      }
+
+      function addCap(angle, dir) {
+        const c = Math.cos(angle), sn = Math.sin(angle);
+        const cn = [-sn * dir, c * dir, 0];
+        const rMid = (rIn + rOut) * 0.5;
+        const center = [rMid * c, rMid * sn, 0];
+        for (let k = 0; k < profile.length; k++) {
+          const kn = (k + 1) % profile.length;
+          const pA = [profile[k][0] * c, profile[k][0] * sn, profile[k][1]];
+          const pB = [profile[kn][0] * c, profile[kn][0] * sn, profile[kn][1]];
+          if (dir > 0) pushTri(center, pA, pB, cn, cn, cn);
+          else pushTri(center, pB, pA, cn, cn, cn);
+        }
+      }
+      addCap(a0, -1);
+      addCap(a1, 1);
+
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+
+      const normBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(norm), gl.STATIC_DRAW);
+
+      return { posBuf, normBuf, count: pos.length / 3 };
+    }
+
+    function disposeMeshes() {
+      if (!gl) return;
+      meshes.forEach((m) => {
+        if (m.posBuf) gl.deleteBuffer(m.posBuf);
+        if (m.normBuf) gl.deleteBuffer(m.normBuf);
+      });
+      meshes = [];
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const sz = 168;
+      canvas.width = Math.floor(sz * dpr);
+      canvas.height = Math.floor(sz * dpr);
+      if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+      if (ctx2d) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function updateCenterText() {
+      const lbl = $('donut-center-label');
+      const val = $('donut-center-val');
+      if (selectedIdx >= 0 && slices[selectedIdx]) {
+        const s = slices[selectedIdx];
+        lbl.textContent = `${s.label} (${s.pct.toFixed(1)}%)`;
+        val.textContent = formatThb(s.value, 0);
+      } else {
+        lbl.textContent = 'มูลค่ารวม';
+        val.textContent = formatThb(totalVal, 0);
+      }
+      document.querySelectorAll('#donut-legend .legend-item').forEach((el, idx) => {
+        el.classList.toggle('selected', idx === selectedIdx);
+      });
+    }
+
+    function setSlices(newSlices, total) {
+      totalVal = total;
+      const sig = newSlices.map(s => `${s.label}:${Math.round(s.pct * 2)}`).join('|');
+      slices = newSlices;
+
+      if (selectedIdx >= slices.length) selectedIdx = -1;
+
+      if (sig !== sliceSig) {
+        sliceSig = sig;
+        disposeMeshes();
+        popAmounts = slices.map((_, i) => (i === 0 ? 0.55 : 0));
+
+        let curAngle = Math.PI * 0.5;
+        const gap = slices.length > 1 ? 0.055 : 0;
+        meshes = [];
+        slices.forEach((s) => {
+          const sweep = Math.max(0.14, (s.pct / 100) * Math.PI * 2 - gap);
+          const aEnd = curAngle;
+          const aStart = curAngle - sweep;
+          const midAngle = (aStart + aEnd) * 0.5;
+          const segs = Math.max(10, Math.round(sweep * 14));
+          const mesh = gl ? createSectorMesh(aStart, aEnd, 0.78, 1.24, 0.42, segs) : { count: 0 };
+          meshes.push({
+            ...mesh,
+            aStart, aEnd, midAngle,
+            color: s.color,
+            rgb: hexToRgb(s.color)
+          });
+          curAngle = aStart - gap;
+        });
+      }
+      updateCenterText();
+    }
+
+    function selectSlice(idx) {
+      if (idx === selectedIdx) selectedIdx = -1;
+      else selectedIdx = idx;
+      state.selectedSliceIdx = selectedIdx;
+      updateCenterText();
+    }
+
+    function pickSliceAt(clientX, clientY) {
+      if (!meshes.length) return;
+      const rect = stage.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
+      const r = Math.hypot(nx, ny);
+      if (r < 0.25) {
+        selectedIdx = -1;
+        state.selectedSliceIdx = -1;
+        updateCenterText();
+        return;
+      }
+      const ang = Math.atan2(ny, nx / Math.max(0.4, Math.cos(rotY)));
+      let best = -1, bestDist = 999;
+      meshes.forEach((m, idx) => {
+        const diff = Math.atan2(Math.sin(ang - m.midAngle), Math.cos(ang - m.midAngle));
+        const halfW = Math.abs(m.aEnd - m.aStart) * 0.55;
+        if (Math.abs(diff) <= halfW && Math.abs(diff) < bestDist) {
+          bestDist = Math.abs(diff);
+          best = idx;
+        }
+      });
+      if (best !== -1) selectSlice(best);
+    }
+
+    // 2D Extruded Stacked-Layer Fallback (if WebGL is disabled)
+    function draw2DFallback() {
+      if (!ctx2d || !meshes.length) return;
+      ctx2d.clearRect(0, 0, 168, 168);
+      const cx = 84, cy = 84;
+      const tiltY = Math.max(0.55, Math.cos(rotX));
+      const tiltX = Math.max(0.65, Math.cos(rotY));
+      const layers = 11;
+      for (let ly = layers; ly >= 0; ly--) {
+        const zOff = ly * 1.45;
+        for (let i = 0; i < meshes.length; i++) {
+          const m = meshes[i];
+          const p = popAmounts[i] || 0;
+          const ox = Math.cos(m.midAngle) * (7.5 * p);
+          const oy = -Math.sin(m.midAngle) * (7.5 * p) - (5 * p);
+          ctx2d.save();
+          ctx2d.translate(cx + ox, cy + oy + zOff);
+          ctx2d.scale(tiltX, tiltY);
+          ctx2d.beginPath();
+          ctx2d.arc(0, 0, 56, -m.aEnd, -m.aStart);
+          ctx2d.arc(0, 0, 36, -m.aStart, -m.aEnd, true);
+          ctx2d.closePath();
+          ctx2d.fillStyle = m.color;
+          ctx2d.globalAlpha = ly === 0 ? 0.98 : 0.26;
+          ctx2d.fill();
+          if (ly === 0) {
+            ctx2d.strokeStyle = 'rgba(255,255,255,0.42)';
+            ctx2d.lineWidth = 1.4;
+            ctx2d.stroke();
+          }
+          ctx2d.restore();
+        }
+      }
+    }
+
+    // Orbit Drag Controls
+    stage.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      autoSpin = false;
+      clearTimeout(resumeSpinTimer);
+      movedDist = 0;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      stage.setPointerCapture(e.pointerId);
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      movedDist += Math.hypot(dx, dy);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      targetRotY += dx * 0.014;
+      targetRotX = Math.max(-1.05, Math.min(1.05, targetRotX + dy * 0.014));
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      if (movedDist < 7) pickSliceAt(e.clientX, e.clientY);
+      clearTimeout(resumeSpinTimer);
+      resumeSpinTimer = setTimeout(() => { autoSpin = true; }, 2200);
+    }
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    function renderLoop(now) {
+      if (isPaused || document.visibilityState !== 'visible') {
+        rafId = 0;
+        return;
+      }
+
+      const t = now * 0.001;
+      if (autoSpin) {
+        targetRotY += 0.0048;
+        targetRotX = -0.34 + Math.sin(t * 0.7) * 0.08;
+      }
+      rotX += (targetRotX - rotX) * 0.11;
+      rotY += (targetRotY - rotY) * 0.11;
+
+      for (let i = 0; i < meshes.length; i++) {
+        // Selected slice pops out 1.0; when nothing explicitly selected, BTC (index 0) floats subtly at 0.55
+        const targetPop = (selectedIdx >= 0) ? (i === selectedIdx ? 1.0 : 0.0) : (i === 0 ? 0.55 : 0.0);
+        popAmounts[i] = (popAmounts[i] || 0) + (targetPop - (popAmounts[i] || 0)) * 0.12;
+      }
+
+      if (gl && prog && meshes.length) {
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        const proj = mat4Perspective(0.68, 1.0, 0.1, 20.0);
+        const view = mat4Translate(0, 0, -4.35);
+        const baseRot = mat4Mul(mat4RotX(rotX), mat4RotY(rotY));
+
+        for (let i = 0; i < meshes.length; i++) {
+          const m = meshes[i];
+          const p = popAmounts[i] || 0;
+          const dx = Math.cos(m.midAngle) * (0.14 * p);
+          const dy = Math.sin(m.midAngle) * (0.14 * p);
+          const dz = 0.13 * p;
+
+          const model = mat4Mul(baseRot, mat4Translate(dx, dy, dz));
+          const mvp = mat4Mul(proj, mat4Mul(view, model));
+
+          gl.uniformMatrix4fv(loc.uMVP, false, mvp);
+          gl.uniformMatrix4fv(loc.uModel, false, model);
+          gl.uniform3fv(loc.uColor, m.rgb);
+          gl.uniform1f(loc.uGlow, p);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.posBuf);
+          gl.enableVertexAttribArray(loc.aPos);
+          gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.normBuf);
+          gl.enableVertexAttribArray(loc.aNorm);
+          gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+          gl.drawArrays(gl.TRIANGLES, 0, m.count);
+        }
+      } else {
+        draw2DFallback();
+      }
+
+      rafId = requestAnimationFrame(renderLoop);
+    }
+
+    function setPaused(p) {
+      isPaused = p;
+      if (!isPaused && !rafId) rafId = requestAnimationFrame(renderLoop);
+    }
+
+    resizeCanvas();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !isPaused && !rafId) {
+        rafId = requestAnimationFrame(renderLoop);
+      }
+    });
+    rafId = requestAnimationFrame(renderLoop);
+
+    return { setSlices, selectSlice, setPaused };
+  })();
+
+  /* ==================== 3D PARALLAX TILT FOR GLASS CARDS ==================== */
+  function attachParallaxTilt(rootEl) {
+    const cards = (rootEl || document).querySelectorAll('.tilt-card');
+    cards.forEach((card) => {
+      if (card.dataset.tiltBound) return;
+      card.dataset.tiltBound = '1';
+
+      let raf = 0;
+      let tx = 0, ty = 0, mx = 50, my = 50;
+
+      function apply() {
+        raf = 0;
+        card.style.transform = `perspective(760px) rotateX(${tx.toFixed(2)}deg) rotateY(${ty.toFixed(2)}deg)`;
+        card.style.setProperty('--mx', mx.toFixed(1) + '%');
+        card.style.setProperty('--my', my.toFixed(1) + '%');
+      }
+
+      card.addEventListener('pointermove', (e) => {
+        // Don't hijack tilt while dragging the 3D donut canvas
+        if (e.target.closest('#donut-stage')) return;
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        mx = Math.max(0, Math.min(100, px * 100));
+        my = Math.max(0, Math.min(100, py * 100));
+        ty = (px - 0.5) * 7.5;
+        tx = -(py - 0.5) * 6.5;
+        card.classList.add('tilting');
+        if (!raf) raf = requestAnimationFrame(apply);
+      }, { passive: true });
+
+      function reset() {
+        card.classList.remove('tilting');
+        card.style.transform = '';
+      }
+      card.addEventListener('pointerleave', reset);
+      card.addEventListener('pointerup', reset);
+      card.addEventListener('pointercancel', reset);
+    });
+  }
+
+  /* ==================== LOCK SCREEN & GOOGLE SHEETS SYNC ==================== */
+  function updateEndpointBadge() {
+    const url = getEndpointUrl();
+    const badge = $('endpoint-badge');
+    const text = $('endpoint-badge-text');
+    if (url) {
+      badge.classList.add('connected');
+      text.textContent = 'เชื่อมต่อ Google Sheets พร้อมแล้ว';
+    } else {
+      badge.classList.remove('connected');
+      text.textContent = 'ยังไม่ได้เชื่อมต่อ Google Sheets';
+    }
+  }
+
+  function renderPinDots() {
+    $('pin-dots').querySelectorAll('.pin-dot').forEach((dot, idx) => {
+      dot.classList.toggle('filled', idx < state.pinBuffer.length);
+    });
+  }
+
+  function triggerPinError(msg) {
+    $('lock-error').textContent = msg;
+    const d = $('pin-dots');
+    d.classList.remove('shake');
+    void d.offsetWidth;
+    d.classList.add('shake');
+    state.pinBuffer = '';
+    renderPinDots();
+  }
+
+  function appendPinDigit(digit) {
+    if (state.isLoading) return;
+    $('lock-error').textContent = '';
+    if (state.pinBuffer.length >= MAX_PIN_LEN) return;
+    state.pinBuffer += digit;
+    renderPinDots();
+    if (state.pinBuffer.length === MAX_PIN_LEN) attemptUnlock();
+  }
+
+  function backspacePin() {
+    if (state.isLoading) return;
+    state.pinBuffer = state.pinBuffer.slice(0, -1);
+    renderPinDots();
+  }
+
+  async function fetchLiveVault(pin) {
+    const url = getEndpointUrl();
+    if (!url) throw new Error('NO_ENDPOINT');
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ pin, action: 'sync' })
+    });
+    if (!res.ok) throw new Error('HTTP_' + res.status);
+    const json = await res.json();
+    if (!json || !json.ok) throw new Error((json && json.error) || 'INVALID_PIN');
+    return json;
+  }
+
+  async function attemptUnlock(explicitPin) {
+    const pin = explicitPin ?? state.pinBuffer;
+    const url = getEndpointUrl();
+    if (!url) {
+      openModal('modal-setup');
+      $('lock-error').textContent = 'กรุณาวางลิงก์ Apps Script ก่อนปลดล็อก';
+      return;
+    }
+    if (pin.length < MIN_PIN_LEN) {
+      triggerPinError(`กรุณากรอกรหัส PIN อย่างน้อย ${MIN_PIN_LEN} หลัก`);
+      return;
+    }
+    state.isLoading = true;
+    const btn = $('btn-unlock-submit');
+    btn.disabled = true;
+    btn.textContent = 'กำลังตรวจสอบรหัส...';
+    $('lock-error').textContent = '';
+
+    try {
+      const payload = await fetchLiveVault(pin);
+      state.activePin = pin;
+      state.isDemo = false;
+      state.data = payload;
+      try {
+        if ($('remember-session').checked) sessionStorage.setItem(SESSION_PIN_KEY, pin);
+        else sessionStorage.removeItem(SESSION_PIN_KEY);
+      } catch (_) {}
+      enterApp();
+      showToast('ปลดล็อกและซิงก์ข้อมูลล่าสุดแล้ว');
+    } catch (err) {
+      try { sessionStorage.removeItem(SESSION_PIN_KEY); } catch (_) {}
+      if (err.message === 'INVALID_PIN') triggerPinError('รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่');
+      else triggerPinError('เชื่อมต่อไม่สำเร็จ ตรวจสอบลิงก์ Apps Script หรืออินเทอร์เน็ต');
+    } finally {
+      state.isLoading = false;
+      btn.disabled = false;
+      btn.textContent = 'ปลดล็อก';
+    }
+  }
+
+  /* ==================== BITKUB REAL-TIME WEBSOCKET ENGINE ==================== */
+  function updateLiveStatusUI() {
+    const statusEl = $('live-status');
+    const statusText = $('live-status-text');
+    statusEl.classList.remove('demo', 'realtime');
+    if (state.isDemo) {
+      statusEl.classList.add('demo');
+      statusText.textContent = 'โหมดตัวอย่าง (Demo)';
+    } else if (state.wsConnected) {
+      statusEl.classList.add('realtime');
+      statusText.textContent = 'เรียลไทม์ (Live)';
+    } else {
+      statusEl.classList.add('demo');
+      statusText.textContent = 'ซิงก์อัตโนมัติ';
+    }
+  }
+
+  function collectWatchedSymbols() {
+    const set = new Set();
+    if (!state.data) return [];
+    (state.data.holdings || []).forEach((h) => { if (h.symbol) set.add(String(h.symbol).toUpperCase().trim()); });
+    (state.data.watchlist || []).forEach((w) => {
+      if (w.symbol) {
+        const b = String(w.symbol).toUpperCase().split('/')[0].trim();
+        if (b) set.add(b);
+      }
+    });
+    return Array.from(set).filter((s) => /^[A-Z0-9]+$/.test(s));
+  }
+
+  function scheduleLiveRender() {
+    if (state.renderTimer) return;
+    state.renderTimer = setTimeout(() => {
+      state.renderTimer = null;
+      if (state.data && !$('app-shell').classList.contains('hidden')) renderAll();
+      setTimeout(() => { state.priceFlash = {}; }, 650);
+    }, 600);
+  }
+
+  function stopRealtimeEngine() {
+    clearTimeout(state.wsReconnectTimer); state.wsReconnectTimer = null;
+    clearInterval(state.pollTimer); state.pollTimer = null;
+    clearTimeout(state.renderTimer); state.renderTimer = null;
+    state.wsConnected = false;
+    if (state.ws) {
+      try { state.ws.onopen = state.ws.onmessage = state.ws.onerror = state.ws.onclose = null; state.ws.close(); } catch (_) {}
+      state.ws = null;
+    }
+  }
+
+  function startFallbackPolling() {
+    if (state.pollTimer || state.isDemo) return;
+    state.pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && !state.wsConnected && state.activePin && !state.isLoading) {
+        refreshData(true);
+      }
+    }, 15000);
+  }
+
+  function connectRealtimeWebSocket() {
+    if (state.isDemo || !state.data) return;
+    const symbols = collectWatchedSymbols();
+    if (!symbols.length) return;
+    stopRealtimeEngine();
+    const streams = symbols.map((s) => `market.ticker.thb_${s.toLowerCase()}`);
+    const wsUrl = `wss://api.bitkub.com/websocket-api/${streams.join(',')}`;
+    try {
+      const ws = new WebSocket(wsUrl);
+      state.ws = ws;
+      ws.onopen = () => {
+        state.wsConnected = true;
+        clearInterval(state.pollTimer); state.pollTimer = null;
+        updateLiveStatusUI();
+      };
+      ws.onmessage = (evt) => {
+        if (!state.data || typeof evt.data !== 'string') return;
+        let changed = false;
+        if (!state.data.prices) state.data.prices = {};
+        for (const line of evt.data.split('\n')) {
+          const t = line.trim();
+          if (!t) continue;
+          try {
+            const msg = JSON.parse(t);
+            const m = String(msg.stream || '').toLowerCase().match(/^market\.ticker\.thb_([a-z0-9]+)$/);
+            if (!m) continue;
+            const sym = m[1].toUpperCase();
+            const newLast = Number(msg.last);
+            if (!Number.isFinite(newLast) || newLast <= 0) continue;
+            const prev = state.data.prices[sym];
+            const prevLast = prev ? Number(prev.last) : null;
+            if (prevLast !== null && newLast !== prevLast) state.priceFlash[sym] = newLast > prevLast ? 'up' : 'down';
+            const pct = msg.percentChange !== undefined ? Number(msg.percentChange) : (prev ? prev.pct24h : null);
+            state.data.prices[sym] = {
+              last: newLast,
+              pct24h: Number.isFinite(pct) ? pct : null,
+              high24h: Number(msg.high24hr) || (prev ? prev.high24h : null),
+              low24h: Number(msg.low24hr) || (prev ? prev.low24h : null)
+            };
+            state.data.updatedAt = new Date().toISOString();
+            changed = true;
+          } catch (_) {}
+        }
+        if (changed) scheduleLiveRender();
+      };
+      ws.onerror = () => {};
+      ws.onclose = () => {
+        if (state.ws !== ws) return;
+        state.ws = null;
+        state.wsConnected = false;
+        updateLiveStatusUI();
+        startFallbackPolling();
+        if (!state.isDemo && state.activePin && !$('app-shell').classList.contains('hidden')) {
+          const d = state.wsBackoffMs;
+          state.wsBackoffMs = Math.min(state.wsBackoffMs * 1.6, 20000);
+          state.wsReconnectTimer = setTimeout(connectRealtimeWebSocket, d);
+        }
+      };
+    } catch (_) {
+      state.wsConnected = false;
+      updateLiveStatusUI();
+      startFallbackPolling();
+    }
+  }
+
+  function enterDemoMode() {
+    state.isDemo = true;
+    state.activePin = '';
+    state.data = JSON.parse(JSON.stringify(DEMO_PAYLOAD));
+    enterApp();
+  }
+
+  function enterApp() {
+    $('lock-screen').classList.add('hidden');
+    $('app-shell').classList.remove('hidden');
+    $('demo-banner').classList.toggle('hidden', !state.isDemo);
+    updateLiveStatusUI();
+    renderAll();
+    Donut3DEngine.setPaused(state.activeTab !== 'overview');
+    if (!state.isDemo) connectRealtimeWebSocket();
+  }
+
+  function lockApp() {
+    stopRealtimeEngine();
+    Donut3DEngine.setPaused(true);
+    state.activePin = '';
+    state.pinBuffer = '';
+    state.isDemo = false;
+    state.data = null;
+    state.priceFlash = {};
+    try { sessionStorage.removeItem(SESSION_PIN_KEY); } catch (_) {}
+    renderPinDots();
+    $('lock-error').textContent = '';
+    $('app-shell').classList.add('hidden');
+    $('lock-screen').classList.remove('hidden');
+    updateEndpointBadge();
+  }
+
+  async function refreshData(silent = false) {
+    if (state.isLoading) return;
+    const btn = $('btn-refresh');
+    if (!silent) btn.classList.add('spinning');
+    if (state.isDemo) {
+      setTimeout(() => {
+        btn.classList.remove('spinning');
+        // Subtle simulated tick in preview so user can feel live flash effect
+        if (state.data && state.data.prices && state.data.prices.BTC) {
+          const delta = (Math.random() - 0.48) * 1800;
+          state.data.prices.BTC.last = Math.max(1000000, state.data.prices.BTC.last + delta);
+          state.priceFlash.BTC = delta >= 0 ? 'up' : 'down';
+          state.data.updatedAt = new Date().toISOString();
+          renderAll();
+          setTimeout(() => { state.priceFlash = {}; }, 650);
+        }
+        if (!silent) showToast('รีเฟรชพรีวิว 3D แล้ว (เชื่อมชีตเพื่อรับราคาสดจริง)');
+      }, 420);
+      return;
+    }
+    state.isLoading = true;
+    try {
+      const payload = await fetchLiveVault(state.activePin);
+      state.data = payload;
+      renderAll();
+      if (!state.wsConnected) connectRealtimeWebSocket();
+      if (!silent) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheets เรียบร้อย');
+    } catch (err) {
+      if (err.message === 'INVALID_PIN') {
+        lockApp();
+        triggerPinError('รหัส PIN ถูกเปลี่ยน กรุณากรอกใหม่');
+      } else if (!silent) {
+        showToast('รีเฟรชไม่สำเร็จ ลองใหม่อีกครั้ง');
+      }
+    } finally {
+      state.isLoading = false;
+      btn.classList.remove('spinning');
+    }
+  }
+
+  /* ==================== RENDERING ALL 4 TABS ==================== */
+  function enrichHoldings() {
+    const d = state.data;
+    const prices = d.prices || {};
+    return (d.holdings || []).map((h) => {
+      const sym = String(h.symbol || '').toUpperCase().trim();
+      const ticker = prices[sym] || null;
+      const livePrice = ticker && Number.isFinite(Number(ticker.last)) ? Number(ticker.last) : null;
+      const pct24h = ticker && Number.isFinite(Number(ticker.pct24h)) ? Number(ticker.pct24h) : null;
+      const qty = Number(h.qty) || 0;
+      const avgCost = Number(h.avgCost) || 0;
+      const costThb = Number(h.costThb) || qty * avgCost;
+      const currentValue = livePrice !== null ? qty * livePrice : costThb;
+      const pnlThb = livePrice !== null ? currentValue - costThb : 0;
+      const pnlPct = costThb > 0 && livePrice !== null ? (pnlThb / costThb) * 100 : 0;
+      return {
+        ...h, symbol: sym, qty, avgCost, costThb, livePrice, pct24h, currentValue, pnlThb, pnlPct,
+        slNum: parseFirstNumber(h.stopLoss),
+        limitSellNum: parseFirstNumber(h.limitSell)
+      };
+    });
+  }
+
+  function renderAll() {
+    if (!state.data) return;
+    const holdings = enrichHoldings();
+    renderOverview(holdings);
+    renderHoldings(holdings);
+    renderWatchlist();
+    renderClosedTrades();
+    attachParallaxTilt(document);
+  }
+
+  function renderOverview(holdings) {
+    const summary = state.data.summary || {};
+    const initialCapital = Number(summary.initialCapital) || holdings.reduce((s, h) => s + h.costThb, 0);
+    const cashThb = Number(summary.cashThb) || 0;
+    const holdingsValue = holdings.reduce((s, h) => s + h.currentValue, 0);
+    const totalValue = holdingsValue + cashThb;
+    const netPnl = totalValue - initialCapital;
+    const netPnlPct = initialCapital > 0 ? (netPnl / initialCapital) * 100 : 0;
+
+    const openOrdersTotal = holdings.reduce((s, h) => s + (Number(h.expectedNetThb) || 0), 0);
+    const validClosed = (state.data.closedTrades || []).filter((t) => t.symbol && !String(t.symbol).includes('ยังไม่มี'));
+    const realizedPnl = validClosed.reduce((s, t) => s + (Number(t.pnlThb) || 0), 0);
+
+    $('hero-total-value').textContent = formatThb(totalValue, 2);
+    $('hero-initial-cap').textContent = formatThb(initialCapital, 2);
+    $('hero-cash').textContent = formatThb(cashThb, 2);
+    $('hero-open-orders').textContent = formatThb(openOrdersTotal, 2);
+
+    const realEl = $('hero-realized');
+    const realTile = $('hero-realized-tile');
+    realEl.textContent = formatSignedThb(realizedPnl, 2);
+    realEl.className = 'sub-val tabular ' + (realizedPnl > 0 ? 'text-up' : realizedPnl < 0 ? 'text-down' : '');
+    realTile.classList.toggle('glow-emerald', realizedPnl > 0);
+    realTile.classList.toggle('glow-red', realizedPnl < 0);
+
+    const pill = $('hero-pnl-pill');
+    const sign = netPnl > 0 ? '+' : '';
+    pill.textContent = `${formatSignedThb(netPnl, 2)} (${sign}${netPnlPct.toFixed(2)}%)`;
+    pill.className = 'pnl-pill tabular ' + (netPnl > 0.01 ? 'up' : netPnl < -0.01 ? 'down' : 'neutral');
+
+    const timeStr = state.data.updatedAt
+      ? new Date(state.data.updatedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+      : '—';
+    $('hero-updated').textContent = `อัปเดต ${timeStr}`;
+    $('holding-count-badge').textContent = `${holdings.length} เหรียญ`;
+
+    // Urgent Alerts
+    const alerts = [];
+    holdings.forEach((h) => {
+      const note = String(h.notes || '');
+      if (/ด่วน|unlock|🚨|ระวัง/i.test(note)) {
+        alerts.push({ symbol: h.symbol, text: note, critical: /ด่วน|🚨/i.test(note) });
+      }
+      if (h.livePrice !== null && h.slNum !== null && h.livePrice <= h.slNum * 1.03 && !/ห้าม|ไม่ตั้ง/i.test(String(h.stopLoss))) {
+        alerts.push({
+          symbol: h.symbol,
+          text: `ราคาปัจจุบัน (${formatSmartPrice(h.livePrice)}) ใกล้จุด Stop-Loss (${formatSmartPrice(h.slNum)})`,
+          critical: true
+        });
+      }
+    });
+
+    const alertSec = $('alerts-section');
+    const alertList = $('alerts-list');
+    if (alerts.length > 0) {
+      alertSec.classList.remove('hidden');
+      alertList.innerHTML = alerts.map((a) => `
+        <div class="alert-pill ${a.critical ? 'critical' : ''}">
+          <span class="alert-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+          <div><span class="alert-sym">${escapeHtml(a.symbol)}:</span> ${escapeHtml(a.text)}</div>
+        </div>
+      `).join('');
+    } else {
+      alertSec.classList.add('hidden');
+    }
+
+    // Allocation Slices for 3D Donut + Legend
+    const slices = holdings.map((h) => ({
+      label: h.symbol,
+      value: h.currentValue,
+      pct: totalValue > 0 ? (h.currentValue / totalValue) * 100 : 0,
+      color: getCoinStyle(h.symbol).color
+    }));
+    if (cashThb > 0) {
+      slices.push({
+        label: 'THB',
+        value: cashThb,
+        pct: totalValue > 0 ? (cashThb / totalValue) * 100 : 0,
+        color: getCoinStyle('THB').color
+      });
+    }
+
+    const legendEl = $('donut-legend');
+    legendEl.innerHTML = slices.map((s, idx) => `
+      <div class="legend-item ${idx === state.selectedSliceIdx ? 'selected' : ''}" data-slice-idx="${idx}">
+        <div class="legend-left">
+          <span class="legend-orb" style="background:${s.color};color:${s.color}"></span>
+          <span class="legend-sym">${escapeHtml(s.label)}</span>
+        </div>
+        <div class="legend-right tabular">
+          <span class="legend-pct">${s.pct.toFixed(1)}%</span>
+          <span class="legend-val">(${formatThb(s.value, 0)})</span>
+        </div>
+      </div>
+    `).join('');
+
+    legendEl.querySelectorAll('.legend-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        Donut3DEngine.selectSlice(Number(item.dataset.sliceIdx));
+      });
+    });
+
+    Donut3DEngine.setSlices(slices, totalValue);
+
+    // Mini Holdings List
+    $('overview-mini-list').innerHTML = holdings.map((h) => {
+      const cls = h.pnlThb >= 0 ? 'text-up' : 'text-down';
+      const sign = h.pnlPct > 0 ? '+' : '';
+      return `
+        <div class="mini-item" data-jump-tab="holdings">
+          <div class="mini-left">
+            ${coinBadgeHtml(h.symbol)}
+            <div style="min-width:0">
+              <div class="mini-sym">${escapeHtml(h.symbol)}</div>
+              <div class="mini-meta tabular">${formatQty(h.qty)} • ${formatSmartPrice(h.livePrice)}</div>
+            </div>
+          </div>
+          <div class="mini-right">
+            <div class="mini-val tabular ${state.priceFlash[h.symbol] ? 'flash-' + state.priceFlash[h.symbol] : ''}">${formatThb(h.currentValue, 2)}</div>
+            <div class="mini-pct tabular ${cls}">${sign}${h.pnlPct.toFixed(2)}%</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderHoldings(holdings) {
+    let list = holdings;
+    if (state.filter === 'profit') list = holdings.filter((h) => h.pnlThb > 0);
+    else if (state.filter === 'loss') list = holdings.filter((h) => h.pnlThb < 0);
+    else if (state.filter === 'orders') list = holdings.filter((h) => h.limitSellNum !== null);
+
+    const container = $('holdings-list');
+    if (!list.length) {
+      container.innerHTML = '<div class="empty-state">ไม่พบเหรียญในหมวดหมู่นี้</div>';
+      return;
+    }
+
+    container.innerHTML = list.map((h) => {
+      const isUp = h.pnlThb >= 0;
+      const pnlCls = isUp ? 'text-up' : 'text-down';
+      const pct24Str = h.pct24h !== null
+        ? `<span class="tag ${h.pct24h >= 0 ? 'emerald' : 'red'} tabular">24h ${h.pct24h >= 0 ? '+' : ''}${h.pct24h.toFixed(2)}%</span>`
+        : '';
+
+      let rangeHtml = '';
+      if (h.livePrice !== null && (h.slNum !== null || h.limitSellNum !== null)) {
+        const low = h.slNum !== null ? h.slNum : Math.min(h.avgCost, h.livePrice) * 0.9;
+        const high = h.limitSellNum !== null ? h.limitSellNum : Math.max(h.avgCost, h.livePrice) * 1.15;
+        if (high > low) {
+          const pctPos = Math.max(3, Math.min(97, ((h.livePrice - low) / (high - low)) * 100));
+          const leftLabel = h.slNum !== null ? `SL ${formatSmartPrice(h.slNum)}` : `ฐาน ${formatSmartPrice(low)}`;
+          const rightLabel = h.limitSellNum !== null ? `Limit Sell ${formatSmartPrice(h.limitSellNum)}` : `เป้า ${formatSmartPrice(high)}`;
+          rangeHtml = `
+            <div class="range-box">
+              <div class="range-labels tabular">
+                <span>${escapeHtml(leftLabel)}</span>
+                <span style="color:#E8F4FF;font-weight:700">ปัจจุบัน ${formatSmartPrice(h.livePrice)}</span>
+                <span>${escapeHtml(rightLabel)}</span>
+              </div>
+              <div class="range-track">
+                <div class="range-fill" style="width:${pctPos}%"></div>
+                <div class="range-marker" style="left:${pctPos}%"></div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const orderTag = h.limitSellNum !== null
+        ? `<span class="tag emerald tabular">ตั้งขาย ${formatSmartPrice(h.limitSellNum)}${h.expectedPnlThb ? ` (${formatSignedThb(h.expectedPnlThb, 2)})` : ''}</span>`
+        : '';
+      const stratTag = h.strategy ? `<span class="tag">${escapeHtml(h.strategy)}</span>` : '';
+      const slTag = h.stopLoss ? `<span class="tag ${/ไม่ตั้ง|ห้าม/.test(String(h.stopLoss)) ? 'amber' : 'red'}">SL: ${escapeHtml(h.stopLoss)}</span>` : '';
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(h.symbol + 'USDT')}`;
+
+      return `
+        <article class="glass-card sheen-border tilt-card coin-card ${isUp ? 'profit-accent' : 'loss-accent'}">
+          <div class="tilt-glare"></div>
+          <div class="coin-card-top">
+            <div class="coin-title-wrap">
+              ${coinBadgeHtml(h.symbol)}
+              <div>
+                <div class="coin-sym">${escapeHtml(h.symbol)}</div>
+                <div class="coin-name">${escapeHtml(h.name || '')} • ${formatQty(h.qty)}</div>
+              </div>
+            </div>
+            <div class="coin-price-col">
+              <div class="coin-live-price tabular ${state.priceFlash[h.symbol] ? 'flash-' + state.priceFlash[h.symbol] : ''}">${h.livePrice !== null ? formatSmartPrice(h.livePrice) : '—'}</div>
+              <div class="coin-pnl tabular ${pnlCls}">${formatSignedThb(h.pnlThb, 2)} (${h.pnlPct > 0 ? '+' : ''}${h.pnlPct.toFixed(2)}%)</div>
+            </div>
+          </div>
+
+          <div class="metrics-row-3">
+            <div class="metric-cell">
+              <span class="metric-label">ต้นทุนเฉลี่ยจริง</span>
+              <span class="metric-val tabular">${formatSmartPrice(h.avgCost)}</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">เงินต้นจริง</span>
+              <span class="metric-val tabular">${formatThb(h.costThb, 2)}</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">มูลค่าปัจจุบัน</span>
+              <span class="metric-val tabular">${formatThb(h.currentValue, 2)}</span>
+            </div>
+          </div>
+
+          ${rangeHtml}
+
+          <div class="badges-row">${pct24Str}${stratTag}${orderTag}${slTag}</div>
+          ${h.notes ? `<div class="note-box">${escapeHtml(h.notes)}</div>` : ''}
+
+          <div class="card-footer-row">
+            <span class="text-muted">ดูกราฟเทคนิคสากล (USDT)</span>
+            <a class="chart-link" href="${tvUrl}" target="_blank" rel="noopener noreferrer">เปิดกราฟ ↗</a>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderWatchlist() {
+    const list = state.data.watchlist || [];
+    const prices = state.data.prices || {};
+    const container = $('watchlist-list');
+
+    if (!list.length) {
+      $('watchlist-date-badge').textContent = '—';
+      container.innerHTML = '<div class="empty-state">ยังไม่มีรายการเหรียญน่าจับตาในชีต</div>';
+      return;
+    }
+
+    $('watchlist-date-badge').textContent = list[0].date || 'วันนี้';
+    container.innerHTML = list.map((w) => {
+      const baseSym = String(w.symbol || '').toUpperCase().split('/')[0].trim();
+      const ticker = prices[baseSym] || null;
+      const livePrice = ticker && Number.isFinite(Number(ticker.last)) ? Number(ticker.last) : parseFirstNumber(w.scanPrice);
+      const pct24h = ticker && Number.isFinite(Number(ticker.pct24h)) ? Number(ticker.pct24h) : null;
+
+      let statusTag = '';
+      const entryRange = parseRange(w.entryZone);
+      const slNum = parseFirstNumber(w.stopLoss);
+      if (livePrice !== null && entryRange) {
+        if (slNum !== null && livePrice <= slNum) statusTag = '<span class="tag red">⚠️ หลุดจุด Stop-Loss</span>';
+        else if (livePrice >= entryRange.min && livePrice <= entryRange.max) statusTag = '<span class="tag emerald">🎯 อยู่ในโซนเข้าซื้อแล้ว!</span>';
+        else if (livePrice > entryRange.max) {
+          const pctAbove = (((livePrice - entryRange.max) / entryRange.max) * 100).toFixed(1);
+          statusTag = `<span class="tag amber">รอย่อเข้าโซน (+${pctAbove}%)</span>`;
+        } else {
+          statusTag = '<span class="tag purple">ต่ำกว่าโซนเข้าเล็กน้อย</span>';
+        }
+      }
+
+      const isNative = /native/i.test(String(w.pairType || ''));
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(baseSym + 'USDT')}`;
+
+      return `
+        <article class="glass-card sheen-border tilt-card coin-card">
+          <div class="tilt-glare"></div>
+          <div class="coin-card-top">
+            <div class="coin-title-wrap">
+              ${coinBadgeHtml(baseSym)}
+              <div>
+                <div class="coin-sym">${escapeHtml(w.symbol)}</div>
+                <div class="coin-name">${escapeHtml(w.date || '')}</div>
+              </div>
+            </div>
+            <div class="coin-price-col">
+              <div class="coin-live-price tabular ${state.priceFlash[baseSym] ? 'flash-' + state.priceFlash[baseSym] : ''}">${livePrice !== null ? formatSmartPrice(livePrice) : '—'}</div>
+              ${pct24h !== null ? `<div class="coin-pnl tabular ${pct24h >= 0 ? 'text-up' : 'text-down'}">${pct24h >= 0 ? '+' : ''}${pct24h.toFixed(2)}%</div>` : ''}
+            </div>
+          </div>
+
+          <div class="badges-row">
+            <span class="tag ${isNative ? 'emerald' : 'amber'}">${escapeHtml(w.pairType || 'Market')}</span>
+            ${statusTag}
+          </div>
+
+          <div class="wl-grid">
+            <div class="wl-cell">
+              <span class="metric-label">โซนเข้าซื้อ (Entry)</span>
+              <span class="metric-val tabular text-up">${escapeHtml(w.entryZone || '—')}</span>
+            </div>
+            <div class="wl-cell">
+              <span class="metric-label">Stop-Loss</span>
+              <span class="metric-val tabular text-down">${escapeHtml(String(w.stopLoss ?? '—'))}</span>
+            </div>
+            <div class="wl-cell">
+              <span class="metric-label">เป้า TP1 / TP2</span>
+              <span class="metric-val tabular">${escapeHtml(w.targets || '—')}</span>
+            </div>
+            <div class="wl-cell">
+              <span class="metric-label">Risk : Reward</span>
+              <span class="metric-val tabular" style="color:var(--cyan)">${escapeHtml(w.rr || '—')}</span>
+            </div>
+          </div>
+
+          ${w.rationale ? `<div class="note-box">${escapeHtml(w.rationale)}</div>` : ''}
+
+          <div class="card-footer-row">
+            <span class="text-muted">ห้ามไล่ราคา รอเข้าตามโซนเสมอ</span>
+            <a class="chart-link" href="${tvUrl}" target="_blank" rel="noopener noreferrer">ดูกราฟ ↗</a>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderClosedTrades() {
+    const raw = state.data.closedTrades || [];
+    const trades = raw.filter((t) => t.symbol && !String(t.symbol).includes('ยังไม่มี'));
+    const totalPnl = trades.reduce((s, t) => s + (Number(t.pnlThb) || 0), 0);
+    const wins = trades.filter((t) => (Number(t.pnlThb) || 0) > 0).length;
+
+    const pnlEl = $('hist-total-pnl');
+    pnlEl.textContent = formatSignedThb(totalPnl, 2);
+    pnlEl.className = 'stat-val tabular ' + (totalPnl > 0 ? 'text-up' : totalPnl < 0 ? 'text-down' : '');
+    $('hist-trade-count').textContent = String(trades.length);
+    $('hist-win-rate').textContent = trades.length > 0 ? `${Math.round((wins / trades.length) * 100)}%` : '—';
+
+    const container = $('closed-trades-list');
+    if (!trades.length) {
+      container.innerHTML = '<div class="empty-state">ยังไม่มีรายการปิดขายใหม่</div>';
+      return;
+    }
+
+    container.innerHTML = trades.map((t) => {
+      const pnl = Number(t.pnlThb) || 0;
+      const pct = Number(t.pnlPct) || 0;
+      const isUp = pnl >= 0;
+      const cls = isUp ? 'text-up' : 'text-down';
+      return `
+        <article class="glass-card sheen-border tilt-card coin-card ${isUp ? 'profit-accent' : 'loss-accent'}">
+          <div class="tilt-glare"></div>
+          <div class="coin-card-top">
+            <div class="coin-title-wrap">
+              ${coinBadgeHtml(t.symbol)}
+              <div>
+                <div class="coin-sym">${escapeHtml(t.symbol)}</div>
+                <div class="coin-name">${escapeHtml(t.date || '')} • ขาย ${formatQty(t.qty)}</div>
+              </div>
+            </div>
+            <div class="coin-price-col">
+              <div class="coin-live-price tabular ${cls}">${formatSignedThb(pnl, 2)}</div>
+              <div class="coin-pnl tabular ${cls}">${pct > 0 ? '+' : ''}${pct.toFixed(2)}%</div>
+            </div>
+          </div>
+
+          <div class="metrics-row-3">
+            <div class="metric-cell">
+              <span class="metric-label">ต้นทุนเฉลี่ย</span>
+              <span class="metric-val tabular">${formatSmartPrice(t.avgCost)}</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">ราคาขายเฉลี่ย</span>
+              <span class="metric-val tabular">${formatSmartPrice(t.sellPrice)}</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">รับสุทธิหลัง Fee</span>
+              <span class="metric-val tabular">${formatThb(t.netReceivedThb, 2)}</span>
+            </div>
+          </div>
+
+          ${t.notes ? `<div class="note-box">${escapeHtml(t.notes)}</div>` : ''}
+        </article>
+      `;
+    }).join('');
+  }
+
+  /* ==================== RISK & DCA CALCULATORS ==================== */
+  function updateRiskCalc() {
+    const budget = parseFloat($('calc-budget').value) || 0;
+    const entry = parseFloat($('calc-entry').value) || 0;
+    const sl = parseFloat($('calc-sl').value) || 0;
+    const tp = parseFloat($('calc-tp').value) || 0;
+    const feePct = (parseFloat($('calc-fee').value) || 0) / 100;
+    const spreadPct = (parseFloat($('calc-spread').value) || 0) / 100;
+    const box = $('calc-risk-result');
+
+    if (budget <= 0 || entry <= 0 || sl <= 0 || tp <= 0) {
+      box.innerHTML = '<div class="text-muted">กรอกตัวเลขให้ครบเพื่อคำนวณ</div>';
+      return;
+    }
+
+    const qty = (budget * (1 - feePct)) / entry;
+    const breakEven = (entry / ((1 - feePct) * (1 - feePct))) * (1 + spreadPct);
+    const slNet = qty * sl * (1 - feePct);
+    const tpNet = qty * tp * (1 - feePct);
+    const lossThb = slNet - budget;
+    const gainThb = tpNet - budget;
+    const rr = lossThb < 0 ? gainThb / Math.abs(lossThb) : 0;
+
+    let rrBadge = '<span class="tag red">ไม่คุ้มเสี่ยง (&lt; 1:1.5)</span>';
+    if (rr >= 2) rrBadge = '<span class="tag emerald">คุ้มค่ามาก (≥ 1:2.0)</span>';
+    else if (rr >= 1.5) rrBadge = '<span class="tag amber">พอใช้ได้ (1:1.5+)</span>';
+
+    box.innerHTML = `
+      <div class="calc-res-row"><span class="text-muted">จำนวนเหรียญที่ได้ (หลังหัก Fee ซื้อ)</span><strong class="tabular">${formatQty(qty)}</strong></div>
+      <div class="calc-res-row"><span class="text-muted">จุดคุ้มทุนสุทธิ (รวม Fee 2 ขา + Spread)</span><strong class="tabular">${formatSmartPrice(breakEven)}</strong></div>
+      <div class="calc-res-row"><span class="text-muted">ขาดทุนสูงสุดถ้าโดน Stop-Loss</span><strong class="tabular text-down">${formatThb(lossThb, 2)} (${((lossThb / budget) * 100).toFixed(2)}%)</strong></div>
+      <div class="calc-res-row"><span class="text-muted">กำไรสุทธิถ้าถึง Take-Profit</span><strong class="tabular text-up">${formatSignedThb(gainThb, 2)} (${gainThb > 0 ? '+' : ''}${((gainThb / budget) * 100).toFixed(2)}%)</strong></div>
+      <div class="calc-res-row"><span class="text-muted">อัตราส่วน Risk : Reward</span><div><strong class="tabular">1 : ${rr.toFixed(2)}</strong> ${rrBadge}</div></div>
+    `;
+  }
+
+  function updateDcaCalc() {
+    const oldQty = parseFloat($('dca-qty').value) || 0;
+    const oldAvg = parseFloat($('dca-avg').value) || 0;
+    const addThb = parseFloat($('dca-add-thb').value) || 0;
+    const addPrice = parseFloat($('dca-add-price').value) || 0;
+    const box = $('calc-dca-result');
+
+    if (oldQty <= 0 || oldAvg <= 0 || addThb <= 0 || addPrice <= 0) {
+      box.innerHTML = '<div class="text-muted">กรอกตัวเลขให้ครบเพื่อจำลองต้นทุนใหม่</div>';
+      return;
+    }
+
+    const oldCost = oldQty * oldAvg;
+    const addedQty = (addThb * 0.9975) / addPrice;
+    const newQty = oldQty + addedQty;
+    const totalCost = oldCost + addThb;
+    const newAvg = totalCost / newQty;
+    const dropPct = ((oldAvg - newAvg) / oldAvg) * 100;
+    const needGainPct = ((newAvg - addPrice) / addPrice) * 100;
+
+    box.innerHTML = `
+      <div class="calc-res-row"><span class="text-muted">เงินต้นรวมใหม่</span><strong class="tabular">${formatThb(totalCost, 2)}</strong></div>
+      <div class="calc-res-row"><span class="text-muted">จำนวนเหรียญรวมใหม่</span><strong class="tabular">${formatQty(newQty)}</strong></div>
+      <div class="calc-res-row"><span class="text-muted">ต้นทุนเฉลี่ยใหม่</span><strong class="tabular text-up">${formatSmartPrice(newAvg)}</strong></div>
+      <div class="calc-res-row"><span class="text-muted">ต้นทุนลดลงจากเดิม</span><strong class="tabular">-${dropPct.toFixed(2)}%</strong></div>
+      <div class="calc-res-row"><span class="text-muted">ราคาต้องขึ้นอีกเพื่อคืนทุน</span><strong class="tabular">+${needGainPct.toFixed(2)}%</strong></div>
+    `;
+  }
+
+  /* ==================== NAVIGATION & MODALS ==================== */
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tabName));
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+    // Smart GPU Pause: pause WebGL donut loop when away from Overview tab
+    Donut3DEngine.setPaused(tabName !== 'overview');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openModal(id) {
+    if (id === 'modal-setup') $('input-endpoint-url').value = getEndpointUrl();
+    else if (id === 'modal-calc') { updateRiskCalc(); updateDcaCalc(); }
+    $(id).classList.remove('hidden');
+  }
+
+  function closeModal(id) { $(id).classList.add('hidden'); }
+
+  /* ==================== INIT & EVENTS ==================== */
+  function init() {
+    updateEndpointBadge();
+
+    $('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (btn && btn.dataset.key !== undefined) appendPinDigit(btn.dataset.key);
+    });
+    $('btn-key-back').addEventListener('click', backspacePin);
+    $('btn-key-setup').addEventListener('click', () => openModal('modal-setup'));
+    $('btn-open-setup-inline').addEventListener('click', () => openModal('modal-setup'));
+    $('btn-unlock-submit').addEventListener('click', () => attemptUnlock());
+    $('btn-demo-mode').addEventListener('click', enterDemoMode);
+
+    document.addEventListener('keydown', (e) => {
+      if ($('lock-screen').classList.contains('hidden')) return;
+      if (!$('modal-setup').classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) appendPinDigit(e.key);
+      else if (e.key === 'Backspace') backspacePin();
+      else if (e.key === 'Enter') attemptUnlock();
+    });
+
+    $('btn-refresh').addEventListener('click', () => refreshData(false));
+    $('btn-lock').addEventListener('click', lockApp);
+    $('btn-open-settings').addEventListener('click', () => openModal('modal-setup'));
+    $('btn-open-calc').addEventListener('click', () => openModal('modal-calc'));
+    $('btn-demo-connect').addEventListener('click', () => openModal('modal-setup'));
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !state.isDemo && state.activePin && !state.wsConnected) {
+        connectRealtimeWebSocket();
+      }
+    });
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.addEventListener('click', (e) => {
+      const jump = e.target.closest('[data-jump-tab]');
+      if (jump) switchTab(jump.dataset.jumpTab);
+    });
+
+    $('holdings-filters').addEventListener('click', (e) => {
+      const pill = e.target.closest('.filter-pill');
+      if (!pill) return;
+      state.filter = pill.dataset.filter;
+      document.querySelectorAll('.filter-pill').forEach((p) => p.classList.toggle('active', p === pill));
+      if (state.data) { renderHoldings(enrichHoldings()); attachParallaxTilt($('tab-holdings')); }
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+    document.querySelectorAll('.modal-overlay').forEach((ov) => {
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.add('hidden'); });
+    });
+
+    $('btn-save-endpoint').addEventListener('click', () => {
+      const val = $('input-endpoint-url').value.trim();
+      if (!val || !val.startsWith('https://script.google.com/')) {
+        showToast('กรุณาวางลิงก์ที่ขึ้นต้นด้วย https://script.google.com/');
+        return;
+      }
+      try { localStorage.setItem(STORAGE_ENDPOINT_KEY, val); } catch (_) {}
+      updateEndpointBadge();
+      closeModal('modal-setup');
+      showToast('บันทึกลิงก์เชื่อมต่อเรียบร้อยแล้ว');
+      if (state.isDemo) lockApp();
+    });
+
+    $('btn-clear-endpoint').addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STORAGE_ENDPOINT_KEY);
+        sessionStorage.removeItem(SESSION_PIN_KEY);
+      } catch (_) {}
+      $('input-endpoint-url').value = '';
+      updateEndpointBadge();
+      closeModal('modal-setup');
+      lockApp();
+      showToast('ล้างค่าการเชื่อมต่อแล้ว');
+    });
+
+    document.querySelectorAll('.calc-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.calcTab;
+        document.querySelectorAll('.calc-tab').forEach((t) => t.classList.toggle('active', t === tab));
+        document.querySelectorAll('.calc-pane').forEach((p) => p.classList.toggle('active', p.id === 'calc-pane-' + target));
+      });
+    });
+    ['calc-budget', 'calc-spread', 'calc-entry', 'calc-fee', 'calc-sl', 'calc-tp'].forEach((id) => {
+      $(id).addEventListener('input', updateRiskCalc);
+    });
+    ['dca-qty', 'dca-avg', 'dca-add-thb', 'dca-add-price'].forEach((id) => {
+      $(id).addEventListener('input', updateDcaCalc);
+    });
+
+    // Startup: resume real session if saved, else open 3D preview immediately
+    let savedPin = '';
+    try { savedPin = sessionStorage.getItem(SESSION_PIN_KEY) || ''; } catch (_) {}
+    if (savedPin && getEndpointUrl()) {
+      attemptUnlock(savedPin);
+    } else if (AUTO_PREVIEW) {
+      enterDemoMode();
+    } else {
+      lockApp();
+    }
+  }
+
+  init();
+})();
+</script>
 </body>
 </html>
